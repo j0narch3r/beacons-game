@@ -20,7 +20,7 @@ async function key(k, code) { await send('Input.dispatchKeyEvent', { type: 'keyD
 async function go(url) { const p = new Promise((r, j) => { loadWaiters.push(r); setTimeout(() => j(new Error('page load timed out: ' + url)), 15000); }); await send('Page.navigate', { url }); await p; await sleep(150); }
 async function shot(name) { if (!SHOTS) return; const r = await send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(SHOTS, name), Buffer.from(r.data, 'base64')); }
 // Page-side helpers: the puzzle and its answer for the day on screen, read from the shipped data.
-const PAGE = `window.T={puz(i){const d=JSON.parse(document.getElementById('data').textContent);const P=Core.parse(d.puzzles[i][0]);P.sol=Core.logicSolve(P.n,P.clues,3).rows;P.clueIdx=P.clues.map(k=>k.r*P.n+k.c);return P},
+const PAGE = `window.T={puz(s){const d=JSON.parse(document.getElementById('data').textContent);const P=Core.parse(d.puzzles[Core.dayNum(s)-1][0]);P.sol=Core.logicSolve(P.n,P.clues,3).rows;P.clueIdx=P.clues.map(k=>k.r*P.n+k.c);return P},
  cells(){return [...document.querySelectorAll('#grid .cell')].map(e=>e.className)},rec(d){return JSON.parse(localStorage.getItem('beacon-steps:v1')).games[d]}};true`;
 
 (async () => {
@@ -52,8 +52,8 @@ const PAGE = `window.T={puz(i){const d=JSON.parse(document.getElementById('data'
   await touchTap('#dHelp form button');
   ok(!(await ev(`document.getElementById('dHelp').open`)), 'help closes');
   const label = await ev(`document.getElementById('plabel').textContent`);
-  ok(/#11/.test(label) && /Mon, 21 Dec 2026/.test(label) && /Easy 6×6/.test(label), 'today label is right: ' + label);
-  const P = await ev(`T.puz(10)`), n = P.n, free = [...Array(n * n).keys()].filter(i => !P.clueIdx.includes(i));
+  ok(/#355/.test(label) && /Mon, 21 Dec 2026/.test(label) && /Easy 6×6/.test(label), 'today label is right: ' + label);
+  const P = await ev(`T.puz('2026-12-21')`), n = P.n, free = [...Array(n * n).keys()].filter(i => !P.clueIdx.includes(i));
   const a = free[0];
   await touchTap(cell(a)); ok(/ x/.test(await cls(a)), 'first tap sets a cross');
   await touchTap(cell(a)); ok(/ b/.test(await cls(a)), 'second tap sets a beacon');
@@ -88,9 +88,9 @@ const PAGE = `window.T={puz(i){const d=JSON.parse(document.getElementById('data'
   ok((await ev(`document.getElementById('grid').classList.contains('won')`)) && !(await ev(`document.getElementById('dDone').open`)), 'the last beacon marks the grid as solved and starts the solve sequence');
   for (let i = 0; i < 40 && !(await ev(`document.getElementById('dDone').open`)); i++) await sleep(100);
   ok(await ev(`document.getElementById('dDone').open`), 'solved dialog opens after the solve sequence');
-  ok(/You solved puzzle #11/.test(await ev(`document.getElementById('dtext').textContent`)), 'solved text names the puzzle');
+  ok(/You solved puzzle #355/.test(await ev(`document.getElementById('dtext').textContent`)), 'solved text names the puzzle');
   const share = await ev(`document.getElementById('sharebox').value`);
-  ok(/^Beacon Steps #11 · Mon, 21 Dec 2026\nEasy 6×6 · solved in \d+:\d\d\nHints 1 · Checks 2\nhttps:\/\/j0narch3r\.github\.io\/beacon-game\/$/.test(share), 'share text is spoiler-free and ends with the public address: ' + JSON.stringify(share));
+  ok(/^Beacons #355 · Mon, 21 Dec 2026\nEasy 6×6 · solved in \d+:\d\d\nHints 1 · Checks 2\nhttps:\/\/j0narch3r\.github\.io\/beacons-game\/$/.test(share), 'share text is spoiler-free and ends with the public address: ' + JSON.stringify(share));
   ok(/1day streak/.test(await ev(`document.getElementById('dstats').textContent`)), 'streak is 1 day');
   const rec = await ev(`T.rec('2026-12-21')`); ok(rec && rec.done && rec.on === '2026-12-21' && rec.h === 1 && rec.k === 2, 'result is saved in localStorage');
   await shot('phone-done.png');
@@ -104,7 +104,7 @@ const PAGE = `window.T={puz(i){const d=JSON.parse(document.getElementById('data'
   await shot('phone-archive.png');
   await touchTap('#alist button[data-date="2026-12-13"]');
   const l2 = await ev(`document.getElementById('plabel').textContent`);
-  ok(/#3/.test(l2) && /Sun, 13 Dec 2026/.test(l2) && /Expert 9×9/.test(l2), 'archive opens the chosen day: ' + l2);
+  ok(/#347/.test(l2) && /Sun, 13 Dec 2026/.test(l2) && /Expert 9×9/.test(l2), 'archive opens the chosen day: ' + l2);
   ok(!(await ev(`document.getElementById('bToday').hidden`)), 'back-to-today button shows on an archive day');
   const box = await ev(`(()=>{const g=document.getElementById('grid').getBoundingClientRect(),c=document.querySelector('#grid .cell').getBoundingClientRect();return {l:g.left,r:g.right,cell:c.width,sw:document.documentElement.scrollWidth}})()`);
   ok(box.l >= 0 && box.r <= 390 && box.sw <= 390, 'the 9×9 grid fits a 390 px screen with no sideways scroll');
@@ -121,8 +121,8 @@ const PAGE = `window.T={puz(i){const d=JSON.parse(document.getElementById('data'
   await send('Emulation.setTouchEmulationEnabled', { enabled: false });
   await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false });
   await go(URL0 + '?d#2026-12-12'); await ev(PAGE);
-  const l4 = await ev(`document.getElementById('plabel').textContent`); ok(/#2/.test(l4) && /Hard 9×9/.test(l4), 'a date in the address opens that day: ' + l4);
-  const Q = await ev(`T.puz(1)`), free2 = [...Array(81).keys()].filter(i => !Q.clueIdx.includes(i));
+  const l4 = await ev(`document.getElementById('plabel').textContent`); ok(/#346/.test(l4) && /Hard 9×9/.test(l4), 'a date in the address opens that day: ' + l4);
+  const Q = await ev(`T.puz('2026-12-12')`), free2 = [...Array(81).keys()].filter(i => !Q.clueIdx.includes(i));
   await click(cell(free2[0])); ok(/ x/.test(await cls(free2[0])), 'left click sets a cross');
   await click(cell(free2[1]), 'right'); ok(/ b/.test(await cls(free2[1])), 'right click sets a beacon');
   ok(/ dim/.test(await cls(free2.find(i => i % 9 === free2[1] % 9 && i !== free2[1] && i !== free2[0]))), 'cells in the beacon column show the dot');
@@ -135,6 +135,9 @@ const PAGE = `window.T={puz(i){const d=JSON.parse(document.getElementById('data'
   await ev(`document.documentElement.dataset.theme==='dark'||document.getElementById('bTheme').click()`);
   await shot('desktop-dark.png');
   await go(URL0 + '?e'); ok((await ev(`document.documentElement.dataset.theme`)) === 'dark', 'the theme choice is remembered');
+
+  await go(URL0 + '?s#selftest'); const st = await ev(`document.title`);
+  ok(/hints solved 366\/366 from-partial 366\/366 bonus true/.test(st), 'page self-test solves all 366 puzzles by hints and labels 29 February as Bonus: ' + st);
 
   const net = requests.filter(u => !u.startsWith('file://' + __dirname) && !u.startsWith('data:') && u !== 'about:blank');
   ok(net.length === 0, 'no network requests: ' + net.join(' '));

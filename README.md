@@ -1,24 +1,24 @@
-# Beacon Steps
+# Beacons
 
-Beacon Steps is a daily logic puzzle that runs in a browser. You place beacons on a grid, and each number tells you how many steps it is to the nearest beacon. Everyone gets the same puzzle on the same date, and the week goes from easy on Monday to hard on Sunday. Each puzzle has one answer that you can reach with logic alone. There is no account, and the page sends nothing anywhere.
+Beacons is a daily logic puzzle that runs in a browser. You place beacons on a grid, and each number tells you how many steps it is to the nearest beacon. Everyone gets the same puzzle on the same date. Each puzzle has one answer. There is no account, and the page sends nothing anywhere.
 
-**[Play it at j0narch3r.github.io/beacon-game](https://j0narch3r.github.io/beacon-game/)**
+**[Play it at j0narch3r.github.io/beacons-game](https://j0narch3r.github.io/beacons-game/)**
 
-![A Beacon Steps puzzle in progress on a phone, in the dark theme and in the light theme. Two beacons are placed and the ring of one number is shown.](docs/screenshot.png)
+![A Beacons puzzle in progress on a phone, in the dark theme and in the light theme. Two beacons are placed and the ring of one number is shown.](docs/screenshot.png)
 
 ## Rules
 
-1. Place beacons so that every row and every column has exactly one.
-2. A number tells you how many steps it is to the nearest beacon. Steps go up, down, left or right. A step never goes diagonally, so a beacon on a diagonal corner is 2 steps away.
-3. A cell with a number never holds a beacon.
+1. A row and column must have exactly one beacon.
+2. A number is the count of steps to the nearest beacon. A step goes up, down, left or right, and never diagonally.
+3. A cell with a number never has a beacon.
 
-So a 2 has at least one beacon exactly 2 steps away and no beacon closer than that. Every puzzle has exactly one answer, and you can reach it with logic alone.
+A 2 cell has a beacon exactly 2 steps away and none closer. That beacon is 2 cells along the row or column, or on a diagonal corner. Every puzzle has one answer.
 
 The cells at exactly the right distance from a number form a ring around it. Most of the reasoning is about which ring cells are still open.
 
 ## Play
 
-Play at <https://j0narch3r.github.io/beacon-game/>, or open `index.html` in a browser. A double-click on the file is enough. The whole app is that one file. It needs no build step, no server and no network connection.
+Play at <https://j0narch3r.github.io/beacons-game/>, or open `index.html` in a browser. A double-click on the file is enough. The whole app is that one file. It needs no build step, no server and no network connection.
 
 - Tap a cell to go from empty to a cross, then to a beacon, then back to empty. A cross is your own note that a cell is empty. Drag to draw crosses.
 - The **Beacon** switch below the grid places a beacon with one tap. A right-click does the same.
@@ -44,7 +44,7 @@ The level of a puzzle is the hardest rule that the rule-based solver needs for i
 | Hard | Ring crossing | A cell that shares a row or column with every open ring cell of a number is empty. A beacon there would leave the number with no beacon at the right distance. |
 | Expert | Locked pair | Two rows that can only use the same two columns take both of them. Other rows cannot use those columns. The same holds for two columns. |
 
-The week goes from easy to hard. The figures are measured over the 365 shipped puzzles.
+In the first year the week goes from easy to hard. The figures are measured over the 365 shipped puzzles.
 
 | Day | Level and size | Puzzles | Average rule steps | Average numbers shown |
 | --- | --- | --- | --- | --- |
@@ -56,11 +56,13 @@ The week goes from easy to hard. The figures are measured over the 365 shipped p
 | Saturday | Hard 9×9 | 52 | 25.5 | 9.2 |
 | Sunday | Expert 9×9 | 52 | 25.8 | 8.9 |
 
-The first puzzle is for Friday 11 December 2026 and the last is for 10 December 2027. After that the list starts again from the first puzzle.
+A puzzle's number is its day of the year, so 1 January is #1 and 31 December is #365. 29 February has its own puzzle, labelled Bonus, so the other numbers stay the same in a leap year. A date shows the same puzzle every year.
+
+The site starts on Friday 11 December 2026 with #345. The weekday plan above holds for the first year, to 10 December 2027. After that a date falls on a different weekday, so the level no longer follows the weekday.
 
 ## How puzzles are generated
 
-`gen.js` makes the 365 puzzles with a fixed random seed, so a second run gives the same file.
+`gen.js` makes the 365 daily puzzles and the bonus puzzle with a fixed random seed, so a second run gives the same file.
 
 1. Pick a random layout with one beacon in every row and column.
 2. Write the correct number in every other cell.
@@ -95,7 +97,7 @@ It also compares a SHA-256 checksum of the data. One edited number can produce a
 
 Two more tests run in a real browser.
 
-- `index.html#selftest` solves all 365 puzzles through the code of the hint button, once from an empty grid and once from a random set of correct marks. The result is shown in the page title.
+- `index.html#selftest` solves all 366 puzzles through the code of the hint button, once from an empty grid and once from a random set of correct marks. The result is shown in the page title.
 - `node browser-test.js` starts headless Chrome and plays the page with touch, mouse and keyboard input on a phone-sized and a desktop-sized screen. It needs Chrome and Node 22 or newer. It also confirms that the page makes no network requests.
 
 ## Regenerate
@@ -110,7 +112,7 @@ To change the start date or the weekday plan, edit `START` and `PLAN` in `gen.js
 
 ## Host it
 
-The public copy is on GitHub Pages at <https://j0narch3r.github.io/beacon-game/>. To host your own copy, put `index.html` on any static file host, for example GitHub Pages, Netlify, an S3 bucket or an nginx folder. No other file is needed at run time. The page also works when opened from disk.
+The public copy is on GitHub Pages at <https://j0narch3r.github.io/beacons-game/>. To host your own copy, put `index.html` on any static file host, for example GitHub Pages, Netlify, an S3 bucket or an nginx folder. No other file is needed at run time. The page also works when opened from disk.
 
 `og.png` is the preview image that link previews show. The tags in the page head point to it at the public address, so a copy on another host needs those addresses changed.
 
@@ -149,7 +151,7 @@ Nobody has searched for earlier puzzles with these rules, so this project does n
 
 ## How it was built
 
-Beacon Steps was built in one afternoon with Claude Code. A person chose what to build and reviewed the results. Claude Code wrote the code, the puzzle generator, the solvers, the tests and the page design.
+Beacons was built in one afternoon with Claude Code. A person chose what to build and reviewed the results. Claude Code wrote the code, the puzzle generator, the solvers, the tests and the page design.
 
 ## Limits
 

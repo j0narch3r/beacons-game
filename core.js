@@ -1,4 +1,4 @@
-/* Beacon Steps core: puzzle parsing, full solver, rule-based solver, grading.
+/* Beacons core: puzzle parsing, full solver, rule-based solver, grading.
    This file is copied into index.html by build.js. check.js runs the copy inside index.html. */
 (function (root) {
   'use strict';
@@ -96,7 +96,7 @@
         for (var r = 0; r < n; r++) for (var c = 0; c < n; c++)
           if (S.open[r * n + c] && dist(r, c, k.r, k.c) < k.d) rm.push([r, c]);
         if (rm.length) return { clue: i, remove: rm,
-          text: 'Every cell fewer than ' + k.d + ' steps from this ' + k.d + ' is empty. A beacon there would be too close.' };
+          text: 'Every cell fewer than ' + k.d + ' steps from this ' + k.d + ' cell is empty. A beacon there would be too close.' };
       }
     },
     line: function (S) {
@@ -130,7 +130,7 @@
       for (var i = 0; i < S.clues.length; i++) {
         var k = S.clues[i], g = ring(S, k);
         if (!g.sat && g.L.length === 1) return { clue: i, place: g.L[0], ring: g.L,
-          text: 'This ' + k.d + ' needs a beacon exactly ' + k.d + (k.d === 1 ? ' step' : ' steps') + ' away. One such cell is still open, so the beacon goes there.' };
+          text: 'This ' + k.d + ' cell needs a beacon exactly ' + k.d + (k.d === 1 ? ' step' : ' steps') + ' away. One such cell is still open, so the beacon goes there.' };
       }
     },
     ringLine: function (S) {
@@ -148,7 +148,7 @@
           }
           var what = (axis ? 'column ' : 'row ') + (v + 1);
           if (rm.length) return { clue: i, ring: L, remove: rm, rows: axis ? [] : [v], cols: axis ? [v] : [],
-            text: 'Every open cell ' + k.d + ' steps from this ' + k.d + ' is in ' + what + '. The beacon of ' + what + ' must be one of them, so the other cells in ' + what + ' are empty.' };
+            text: 'Every open cell ' + k.d + ' steps from this ' + k.d + ' cell is in ' + what + '. The beacon of ' + what + ' must be one of them, so the other cells in ' + what + ' are empty.' };
         }
       }
     },
@@ -163,7 +163,7 @@
           if (L.every(function (l) { return l[0] === r || l[1] === c; })) rm.push([r, c]);
         }
         if (rm.length) return { clue: i, ring: L, remove: rm,
-          text: 'A beacon in a marked cell would share a row or column with every open cell ' + k.d + ' steps from this ' + k.d + '. The ' + k.d + ' would then have no beacon at the right distance. The marked cells are empty.' };
+          text: 'A beacon in a marked cell would share a row or column with every open cell ' + k.d + ' steps from this ' + k.d + ' cell. The ' + k.d + ' cell would then have no beacon at the right distance. The marked cells are empty.' };
       }
     },
     pair: function (S) {
@@ -260,7 +260,10 @@
     cl.forEach(function (k) { s[k.r * n + k.c] = String(k.d); });
     return { str: s.join(''), grade: g.grade, steps: g.steps, rows: p };
   }
-  var Core = { GRADES: GRADES, attempt: attempt, RULES: RULES, parse: parse, solveAll: solveAll, checkAnswer: checkAnswer, newState: newState,
+  // Puzzle number for a date 'YYYY-MM-DD': the day of a 365-day year, so 1 March is 60 in every year. 29 February gives 0, the bonus puzzle.
+  var CUM = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+  function dayNum(s) { var m = +s.slice(5, 7), d = +s.slice(8, 10); return m === 2 && d === 29 ? 0 : CUM[m - 1] + d; }
+  var Core = { GRADES: GRADES, dayNum: dayNum, attempt: attempt, RULES: RULES, parse: parse, solveAll: solveAll, checkAnswer: checkAnswer, newState: newState,
     findStep: findStep, applyStep: applyStep, isDone: isDone, logicSolve: logicSolve, grade: grade, canon: canon };
   if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
 })(typeof self !== 'undefined' ? self : this);

@@ -7,16 +7,18 @@ const between = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b); if (
 const box = { self: {} }; vm.runInNewContext(between('/*CORE-BEGIN*/', '/*CORE-END*/'), box);
 const C = box.self.Core, data = JSON.parse(between('<script id="data" type="application/json">', '</script><!--DATA-END-->'));
 const PLAN = { 1: [6, 0], 2: [7, 0], 3: [7, 1], 4: [8, 1], 5: [8, 2], 6: [9, 2], 0: [9, 3] }; // weekday -> [size, grade]
-const DAYS = 365, START = '2026-12-11', errors = [], seen = new Map(), dist = {}, ruleUse = {};
-const fail = (i, date, msg) => errors.push(`#${i + 1} ${date}: ${msg}`);
+const DAYS = 365, START = '2026-12-11', BONUS = [9, 2], errors = [], seen = new Map(), dist = {}, ruleUse = {};
+const fail = (i, date, msg) => errors.push(`${i < 0 ? 'Bonus' : '#' + (i + 1)} ${date}: ${msg}`);
 if (data.start !== START) errors.push('start date is ' + data.start + ', expected ' + START);
-const sum = require('crypto').createHash('sha256').update(data.puzzles.map(p => p.join('|')).join('\n')).digest('hex');
+const sum = require('crypto').createHash('sha256').update(data.puzzles.concat([data.bonus || []]).map(p => p.join('|')).join('\n')).digest('hex');
 if (sum !== data.sum) errors.push('checksum mismatch. The puzzle data changed after it was generated.');
 if (data.puzzles.length !== DAYS) errors.push('expected ' + DAYS + ' puzzles, found ' + data.puzzles.length);
 const [y, m, d] = START.split('-').map(Number);
 let stepSum = 0;
-data.puzzles.forEach((e, i) => {
-  const dt = new Date(Date.UTC(y, m - 1, d + i)), date = dt.toISOString().slice(0, 10), [size, wantGrade] = PLAN[dt.getUTCDay()];
+const DN = { '2026-01-01': 1, '2027-02-28': 59, '2027-03-01': 60, '2028-02-29': 0, '2028-03-01': 60, '2028-12-31': 365 };   // a date's puzzle number
+for (const s in DN) if (C.dayNum(s) !== DN[s]) errors.push(`dayNum(${s}) is ${C.dayNum(s)}, expected ${DN[s]}`);
+const one = (e, i, date, size, wantGrade) => {
+  if (!e) return fail(i, date, 'no puzzle for this date');
   const [str, g, steps] = e;
   let P; try { P = C.parse(str); } catch (err) { return fail(i, date, err.message); }
   if (P.n !== size) fail(i, date, `size ${P.n}, the weekday needs ${size}`);
@@ -33,10 +35,15 @@ data.puzzles.forEach((e, i) => {
   if (seen.has(key)) fail(i, date, 'same grid as #' + (seen.get(key) + 1) + ' (maybe turned or mirrored)'); else seen.set(key, i);
   const label = `${C.GRADES[gr.grade]} ${P.n}x${P.n}`; dist[label] = (dist[label] || 0) + 1; stepSum += gr.steps;
   for (const k in gr.counts) ruleUse[C.RULES[k].name] = (ruleUse[C.RULES[k].name] || 0) + 1;
-});
+};
+for (let k = 0; k < DAYS; k++) {   // the first year in date order. Each weekday has its size and grade. The data is stored by day of the year.
+  const dt = new Date(Date.UTC(y, m - 1, d + k)), date = dt.toISOString().slice(0, 10), [size, wantGrade] = PLAN[dt.getUTCDay()];
+  one(data.puzzles[C.dayNum(date) - 1], C.dayNum(date) - 1, date, size, wantGrade);
+}
+one(data.bonus, -1, '29 February', BONUS[0], BONUS[1]);
 if (fs.existsSync(__dirname + '/core.js') && between('/*CORE-BEGIN*/', '/*CORE-END*/').trim() !== fs.readFileSync(__dirname + '/core.js', 'utf8').trim())
   errors.push('the solver inside the page differs from core.js. Run node build.js.');
-console.log(`Checked ${data.puzzles.length} puzzles from ${file.split('/').pop()}, ${START} onward.`);
+console.log(`Checked ${data.puzzles.length + 1} puzzles from ${file.split('/').pop()}, ${START} onward.`);
 console.log('Difficulty: ' + Object.keys(dist).map(k => `${k}: ${dist[k]}`).join(', '));
 console.log('Puzzles that use each rule: ' + Object.keys(ruleUse).map(k => `${k} ${ruleUse[k]}`).join(', '));
 console.log('Average rule steps per puzzle: ' + (stepSum / Math.max(1, data.puzzles.length)).toFixed(1));
