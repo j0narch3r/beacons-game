@@ -945,6 +945,8 @@ function shareText() {
 }
 function copyShare(btn) {
   var text = shareText(), ok = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = btn.id === 'bShare' ? 'Share' : 'Copy result'; }, 1500); };
+  // The Share button opens the phone's own share sheet where the browser has one. Closing the sheet is not an error.
+  if (btn.id === 'bShare' && navigator.share) { navigator.share({ text: text }).catch(function () {}); return; }
   var fallback = function () { var ta = $('sharebox'); if (!$('dDone').open) showDone(); ta.value = text; ta.focus(); ta.select(); try { if (document.execCommand('copy')) ok(); } catch (e) {} };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
 }
