@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="description" content="Beacon Steps is a daily logic puzzle. Place one beacon in every row and column so that each number is the count of steps to its nearest beacon.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#dce7ed">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#070b17">
+<link rel="canonical" href="https://j0narch3r.github.io/beacon-game/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beacon Steps">
+<meta property="og:title" content="Beacon Steps, a daily logic puzzle">
+<meta property="og:description" content="Place one beacon in every row and column. Each number is the count of steps to its nearest beacon. One puzzle a day, with no account.">
+<meta property="og:url" content="https://j0narch3r.github.io/beacon-game/">
+<meta property="og:image" content="https://j0narch3r.github.io/beacon-game/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Beacon Steps puzzle in progress. Two beacons are placed and the ring of one number is shown.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Beacon Steps, a daily logic puzzle">
+<meta name="twitter:description" content="Place one beacon in every row and column. Each number is the count of steps to its nearest beacon. One puzzle a day, with no account.">
+<meta name="twitter:image" content="https://j0narch3r.github.io/beacon-game/og.png">
+<title>Beacon Steps, a daily logic puzzle</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1222'/%3E%3Ccircle cx='16' cy='16' r='11.5' fill='none' stroke='%23ffc14a' stroke-opacity='.6' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='16' r='6.2' fill='%23ffc14a'/%3E%3C/svg%3E">
+<style>
+/* The look is one place at two times of day: a lighthouse coast on a pale morning (light) and at night (dark). */
+:root{
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",P052,Charter,Cambria,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --sky1:#dce7ed;--sky2:#edf0e9;--sky3:#f9e4c3;--sea1:#cddbde;--sea2:#bfd0d5;--horizon:#a9bcc2;--land:#bac7cb;--tower:#fbf8ef;--towerline:#8493a0;--band:#c2543f;--lampc:#e6d7a8;--shim:rgba(255,247,224,.85);--lx:17%;
+  --ink:#1b2430;--muted:#46515a;
+  --frame:#fcf8ec;--frame2:#f3ebd7;--frameline:#cfc3a3;--neat:#1b2430;--well:#f1e9d5;
+  --neatshadow:0 0 0 2.5px var(--frame2),0 0 0 3.5px rgba(27,36,48,.55);--inner:inset 0 1px 3px rgba(70,55,20,.2);
+  --line:#cbbf9f;--cell:#fffdf6;--tile:none;--clue:#eae1c8;--engrave:inset 0 0 0 1px rgba(27,36,48,.17);--cut:0 1px 0 rgba(255,255,255,.75);
+  --dim:#f6f1e3;--dot:#b0a486;--tint:#eee6d2;--cross:#4a535c;
+  --beacon:#f5a81f;--bedge:#7a4a00;--glow:rgba(250,168,34,.4);--glow2:rgba(250,168,34,.13);--beamc:rgba(255,214,120,.5);
+  --ringc:#9a5a00;--ringbg:#fde8b4;--ringdot:rgba(154,90,0,.42);
+  --hint:#6d28d9;--hintbg:#efe7ff;--bad:#a3154f;--badfill:rgba(163,21,79,.2);
+  --btn:#fcf8ec;--btnh:#f3ebd7;--btnline:#cfc3a3;--hi:rgba(255,255,255,.9);--lo:rgba(40,55,70,.17);
+  --on:#1b2430;--onink:#fffdf6;--focus:#1d4ed8;--focusgap:#ffffff;--lampoff:#687480;
+  --shadow:0 20px 38px -22px rgba(40,55,70,.55),0 2px 5px rgba(40,55,70,.14);
+  --i-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cfilter id='r' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='5'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='1.5'/%3E%3C/filter%3E%3Cg filter='url(%23r)' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath stroke-width='2.5' d='M5.6 5.5C9.2 8.8 14.5 14.3 18.6 18.5'/%3E%3Cpath stroke-width='2.3' d='M18.3 5.4C15 9.1 9.5 14.2 5.5 18.7'/%3E%3C/g%3E%3C/svg%3E");--i-tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.8l4.8 4.9L19.5 6.6' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--i-bulb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4'/%3E%3Cpath d='M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-theme=dark]{
+  --sky1:#070b17;--sky2:#0e1930;--sky3:#1b2c47;--sea1:#0d1727;--sea2:#060a13;--horizon:#25364f;--land:#04070e;--tower:#080d18;--towerline:#080d18;--band:#080d18;--lampc:#ffe6ad;--shim:rgba(255,200,100,.2);--lx:calc(100% - min(14.2vw,88px));
+  --ink:#ece8dc;--muted:#a5abb8;
+  --frame:#273146;--frame2:#182032;--frameline:#3b4865;--neat:#04070d;--well:#131a28;
+  --neatshadow:0 1px 0 rgba(255,255,255,.1),0 -1px 0 rgba(0,0,0,.6);--inner:inset 0 2px 7px rgba(0,0,0,.55);
+  --line:#0f141f;--cell:#232c3f;--tile:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 45%);--clue:#151b29;--engrave:inset 0 2px 4px rgba(0,0,0,.65),inset 0 -1px 0 rgba(255,255,255,.05);--cut:0 1px 0 rgba(0,0,0,.9);
+  --dim:#1e2636;--dot:#4a5874;--tint:#1a2130;--cross:#c5cad4;
+  --beacon:#ffc14a;--bedge:#ffe2a0;--glow:rgba(255,190,70,.34);--glow2:rgba(255,190,70,.1);--beamc:rgba(255,214,130,.34);
+  --ringc:#ffc14a;--ringbg:#40351c;--ringdot:rgba(255,193,74,.4);
+  --hint:#c9b4ff;--hintbg:#342b55;--bad:#ff8dbd;--badfill:rgba(255,141,189,.25);
+  --btn:#1d2637;--btnh:#27324a;--btnline:#3b4865;--hi:rgba(255,255,255,.08);--lo:rgba(0,0,0,.5);
+  --on:#ece8dc;--onink:#0e1422;--focus:#9cc0ff;--focusgap:#070b17;--lampoff:#7f8aa0;
+  --shadow:0 24px 44px -20px rgba(0,0,0,.9),0 2px 6px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light;background:var(--sky2)}html[data-theme=dark]{color-scheme:dark}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:var(--ink);font:16px/1.45 var(--sans);-webkit-text-size-adjust:100%;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  --bw:min(100%,556px)}
+@media (min-width:600px){body{--bw:min(100%,max(380px,calc(100vh - 362px)),556px)}}
+::selection{background:var(--beacon);color:#1b2430}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+
+/* ----- the coast behind the page ----- */
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;--sea:clamp(84px,20vh,190px);
+  background:linear-gradient(180deg,var(--sky1) 0,var(--sky2) 55%,var(--sky3) calc(100% - var(--sea)))}
+.scene::before{content:"";position:absolute;inset:0 0 var(--sea) 0;
+  background:radial-gradient(circle at 17% 100%,#fffaf0 0 22px,rgba(255,244,214,.85) 23px,rgba(255,232,180,.34) 80px,rgba(255,232,180,0) 240px)}
+[data-theme=dark] .scene::before{background:
+  radial-gradient(circle at 6% 9%,rgba(255,255,255,.8) 0 .8px,transparent 1.5px),radial-gradient(circle at 14% 22%,rgba(255,255,255,.55) 0 .8px,transparent 1.5px),
+  radial-gradient(circle at 23% 6%,rgba(255,255,255,.7) 0 1.1px,transparent 1.9px),radial-gradient(circle at 31% 17%,rgba(255,255,255,.5) 0 .8px,transparent 1.5px),
+  radial-gradient(circle at 38% 31%,rgba(255,255,255,.45) 0 .8px,transparent 1.5px),radial-gradient(circle at 46% 8%,rgba(255,255,255,.6) 0 .8px,transparent 1.5px),
+  radial-gradient(circle at 55% 20%,rgba(255,255,255,.75) 0 1.1px,transparent 1.9px),radial-gradient(circle at 63% 5%,rgba(255,255,255,.5) 0 .8px,transparent 1.5px),
+  radial-gradient(circle at 71% 26%,rgba(255,255,255,.55) 0 .8px,transparent 1.5px),radial-gradient(circle at 79% 12%,rgba(255,255,255,.7) 0 .8px,transparent 1.5px),
+  radial-gradient(circle at 88% 19%,rgba(255,255,255,.5) 0 1.1px,transparent 1.9px),radial-gradient(circle at 94% 7%,rgba(255,255,255,.65) 0 .8px,transparent 1.5px),
+  radial-gradient(circle at 18% 40%,rgba(255,255,255,.4) 0 .8px,transparent 1.5px),radial-gradient(circle at 52% 42%,rgba(255,255,255,.35) 0 .8px,transparent 1.5px),
+  radial-gradient(circle at 84% 38%,rgba(255,255,255,.4) 0 .8px,transparent 1.5px),radial-gradient(circle at 68% 48%,rgba(255,255,255,.3) 0 .8px,transparent 1.5px),
+  radial-gradient(circle at 9% 55%,rgba(255,255,255,.3) 0 .8px,transparent 1.5px),radial-gradient(circle at 35% 54%,rgba(255,255,255,.28) 0 .8px,transparent 1.5px)}
+@media (max-width:599px){.scene{--sea:max(84px,11.4vh)}}
+.sea{position:absolute;left:0;right:0;bottom:0;height:var(--sea);background:linear-gradient(180deg,var(--sea1),var(--sea2));border-top:1px solid var(--horizon)}
+.sea::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 6px,var(--shim) 6px 7px);
+  -webkit-mask:radial-gradient(ellipse 120px 130% at var(--lx) 0,#000 8%,transparent 70%);mask:radial-gradient(ellipse 120px 130% at var(--lx) 0,#000 8%,transparent 70%)}
+.coast{position:absolute;right:0;bottom:var(--sea);width:min(74vw,460px);height:auto;overflow:visible;display:block}
+.c-land{fill:var(--land)}.c-tower{fill:var(--tower);stroke:var(--towerline);stroke-width:.7}.c-band{fill:var(--band)}.c-lamp{fill:var(--lampc)}
+.c-beam,.c-halo{display:none}
+[data-theme=dark] .c-beam,[data-theme=dark] .c-halo,.dart .c-beam,.dart .c-halo{display:block}
+.dart{--lampc:#ffe6ad}
+.grain{position:absolute;inset:0;width:100%;height:100%;opacity:.5;mix-blend-mode:soft-light}
+
+/* ----- type and controls ----- */
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:572px;margin:0 auto;padding:10px 8px 2px}
+h1{font:600 1.4375rem/1 var(--serif);letter-spacing:.005em;margin:0;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark{width:1.25em;height:1.25em;flex:none;overflow:visible}
+.mk-r{fill:none;stroke:var(--ringc);stroke-width:1.6;opacity:.8}.mk-d{fill:var(--beacon);stroke:var(--bedge);stroke-width:1.1}
+[data-theme=dark] .mk-d{stroke:none;filter:drop-shadow(0 0 3px rgba(255,190,70,.8))}
+nav{display:flex;gap:6px}
+button,select{font:500 .9375rem/1.2 var(--sans);color:var(--ink);background:var(--btn);border:1px solid var(--btnline);border-radius:11px;min-height:46px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{position:relative;padding:8px 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:inset 0 1px 0 var(--hi),0 1px 2px var(--lo)}
+select{padding:0 10px}
+@media (hover:hover){button:not(.cell):hover:not(:disabled):not([aria-pressed=true]):not(.pri){background:var(--btnh)}}
+button:not(.cell):active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 2px 4px var(--lo)}
+button:disabled{opacity:.45;cursor:default}
+.pri,.seg button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on);font-weight:600}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon{padding:0;min-width:46px}
+.i-sun{display:none}[data-theme=dark] .i-sun{display:block}[data-theme=dark] .i-moon{display:none}
+#bThemeL{min-width:2.4em;text-align:left}
+@media (max-width:559px){nav button{padding:0;min-width:46px}nav .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+
+main{width:100%;max-width:572px;margin:0 auto;padding:2px 8px 16px}
+#meta{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;width:var(--bw);margin:6px auto 8px;padding:0 5px}
+#plabel{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.45em;row-gap:4px;min-width:0;font:1.0625rem/1.2 var(--serif)}
+#plabel b{font-weight:600;font-size:1.125rem}#plabel .sep{display:none}
+.pl{flex-basis:100%;display:flex;align-items:center;gap:.6em;font:600 .75rem/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.lamps{display:inline-flex;gap:3px}
+.lamps i,.lamp{flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--lampoff)}
+.lamps[data-g="0"] i:nth-child(-n+1),.lamps[data-g="1"] i:nth-child(-n+2),.lamps[data-g="2"] i:nth-child(-n+3),.lamps[data-g="3"] i,.dn .lamp{background:radial-gradient(circle,#fff3cf 0,var(--beacon) 62%);border-color:var(--ringc);box-shadow:0 0 6px 1px var(--glow)}
+.mright{display:flex;align-items:center;gap:10px}
+#bToday{min-height:44px;padding:6px 12px}
+#timer{font:600 1.25rem/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.01em;min-width:2.6em;text-align:right}
+
+/* ----- the board ----- */
+.board{width:var(--bw);margin:0 auto;padding:7px;border-radius:17px;background:linear-gradient(180deg,var(--frame),var(--frame2));border:1px solid var(--frameline);box-shadow:inset 0 1px 0 var(--hi),var(--shadow)}
+.grid{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:1px;background:var(--line);border:1px solid var(--neat);border-radius:10px;overflow:hidden;container-type:inline-size;margin:0 auto;user-select:none;-webkit-user-select:none;box-shadow:var(--neatshadow)}
+.grid::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:9px;box-shadow:var(--inner)}
+#grid{width:100%;touch-action:none}
+.grid [role=row]{display:contents}
+.cell{--u:calc(100cqw / var(--n));aspect-ratio:1;min-width:0;min-height:0;border:0;border-radius:0;padding:0;margin:0;background:var(--cell) var(--tile);color:var(--ink);box-shadow:none;transition:none;
+  font:700 calc(var(--u)*.5)/1 var(--serif);font-variant-numeric:lining-nums;display:grid;place-items:center;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+div.cell{cursor:default}
+.cell.clue{background:var(--clue);box-shadow:var(--engrave);text-shadow:var(--cut)}
+.cell.clue.ok{color:var(--muted)}
+.cell.clue.ok::after{content:"";position:absolute;right:9%;top:9%;width:21%;height:21%;background:currentColor;-webkit-mask:var(--i-tick) center/contain no-repeat;mask:var(--i-tick) center/contain no-repeat}
+.cell.dim{background:var(--dim)}
+.cell.dim::before{content:"";width:calc(var(--u)*.09);height:calc(var(--u)*.09);border-radius:50%;background:var(--dot)}
+.cell.hl-in{background:var(--tint)}
+.cell.h-line{background:var(--hintbg)}
+.cell.x::before,.cell.h-x::before,.cell.h-g::before{content:"";width:calc(var(--u)*.5);height:calc(var(--u)*.5);border-radius:0;background:var(--cross);-webkit-mask:var(--i-x) center/contain no-repeat;mask:var(--i-x) center/contain no-repeat}
+.cell.h-x::before{background:var(--hint);width:calc(var(--u)*.6);height:calc(var(--u)*.6)}
+.cell.h-g::before{background:var(--hint);opacity:.6}
+.cell.b{z-index:2}
+.cell.b::before,.cell.h-b::before{content:"";width:calc(var(--u)*.44);height:calc(var(--u)*.44);border-radius:50%;-webkit-mask:none;mask:none;opacity:1}
+.cell.b::before{background:radial-gradient(circle at 50% 42%,#fffbe8 0,#ffe08a 30%,var(--beacon) 72%);box-shadow:0 0 0 calc(var(--u)*.03) var(--bedge),0 0 calc(var(--u)*.2) calc(var(--u)*.05) var(--glow)}
+.cell.b::after{content:"";position:absolute;inset:-85%;border-radius:50%;background:radial-gradient(circle,var(--glow) 0,var(--glow2) 36%,rgba(255,190,70,0) 68%);pointer-events:none}
+.cell.h-b::before{background:transparent;border:calc(var(--u)*.06) dashed var(--hint);box-shadow:none}
+.cell.hl-ring{background:var(--ringbg) radial-gradient(circle,var(--ringdot) 0 1px,transparent 1.5px) 0 0/6px 6px;box-shadow:inset 0 0 0 calc(var(--u)*.06) var(--ringc)}
+.cell.clue.pin{background:var(--on);color:var(--onink);box-shadow:none;text-shadow:none}
+.cell.h-src{box-shadow:inset 0 0 0 calc(var(--u)*.05) var(--hint),inset 0 0 0 calc(var(--u)*.09) var(--hintbg),inset 0 0 0 calc(var(--u)*.13) var(--hint)}
+.cell.bad,.cell.wrong{background-image:repeating-linear-gradient(45deg,transparent 0 5px,var(--badfill) 5px 9px);background-size:auto;outline:2px dashed var(--bad);outline-offset:-3px}
+.cell.bad::after,.cell.wrong::after{content:"!";position:absolute;inset:4% 8% auto auto;width:auto;height:auto;background:none;border-radius:0;-webkit-mask:none;mask:none;font:800 calc(var(--u)*.27)/1 var(--sans);color:var(--bad);text-shadow:none;animation:none}
+.cell.clue.pin::after{color:inherit}
+/* The grid has the class ptr after a pointer press, and loses it on a key press. The focus ring shows for keyboard use only. */
+.grid:not(.ptr) .cell:focus-visible{outline:3px solid var(--focus);outline-offset:-3px;box-shadow:inset 0 0 0 5px var(--focusgap);z-index:3}
+.grid.ptr .cell:focus-visible:not(.bad):not(.wrong){outline:0}
+
+#msg{width:var(--bw);min-height:2.9em;margin:8px auto 6px;display:grid;place-items:center;text-align:center;font-size:.9375rem;line-height:1.4}
+@media (min-width:480px){#msg{min-height:1.6em}}
+#tools{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:var(--bw);margin:0 auto}
+.seg{grid-column:span 4;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:13px;background:var(--well);border:1px solid var(--btnline);box-shadow:inset 0 2px 4px var(--lo)}
+.seg button{min-height:40px;padding:6px 8px;border-radius:9px;border-color:transparent;background:transparent;box-shadow:none;color:var(--muted)}
+.seg button::after{content:"";position:absolute;inset:-5px -2px}
+.seg button[aria-pressed=true]{box-shadow:0 1px 3px var(--lo)}
+#tools>button{min-height:48px;padding:8px 6px}
+#bCheck,#bHint,#bReset{grid-column:span 2}#bShare{grid-column:1/-1}
+.gx{width:15px;height:15px;background:currentColor;-webkit-mask:var(--i-x) center/contain no-repeat;mask:var(--i-x) center/contain no-repeat}
+.gb{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#fff3cf 0,var(--beacon) 65%);box-shadow:0 0 0 1.5px var(--ringc)}
+#hint{width:var(--bw);margin:12px auto 0;background:var(--hintbg);border:1px solid var(--hint);border-radius:14px;padding:12px 14px 14px;box-shadow:var(--shadow)}
+#hint h2{font:600 1.125rem/1.3 var(--serif);margin:0 0 4px;display:flex;align-items:center;gap:8px}
+#hint h2::before{content:"";flex:none;width:20px;height:20px;background:var(--hint);-webkit-mask:var(--i-bulb) center/contain no-repeat;mask:var(--i-bulb) center/contain no-repeat}
+#hint p{margin:0 0 12px}
+.rowbtn{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+footer{margin-top:auto;padding:20px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:.8125rem;line-height:1.5}
+footer p{margin:0}
+
+/* ----- dialogs ----- */
+dialog{background:linear-gradient(180deg,var(--frame),var(--frame2));color:var(--ink);border:1px solid var(--frameline);border-radius:18px;padding:0;width:min(94vw,540px);max-height:90vh;max-height:90dvh;overflow:auto;box-shadow:inset 0 1px 0 var(--hi),0 30px 70px -20px rgba(0,0,0,.65)}
+dialog::backdrop{background:rgba(6,10,20,.64)}
+.dhead{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 9px 9px 18px;background:var(--frame);border-bottom:1px solid var(--frameline)}
+.dbody{padding:16px 18px 20px}
+@media (max-width:419px){.dbody{padding:14px 14px 18px}}
+dialog h2{margin:0;font:600 1.375rem/1.2 var(--serif);display:flex;align-items:center;gap:10px}
+dialog h3{margin:22px 0 8px;font-size:.75rem;line-height:1.2;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+dialog p,dialog li{margin:0 0 9px}dialog ul{padding-left:1.25em;margin:0 0 8px}
+.rules{list-style:none;padding:0;margin:0 0 10px;counter-reset:r}
+.rules li{counter-increment:r;position:relative;padding-left:2.6em;min-height:1.9em;margin-bottom:11px}
+.rules li::before{content:counter(r);position:absolute;left:0;top:-.1em;width:1.85em;height:1.85em;border-radius:6px;background:var(--clue);box-shadow:var(--engrave);font:700 1.0625em/1.85 var(--serif);text-align:center}
+#exgrid{width:min(64%,236px);margin-top:4px}#extext{min-height:6em;margin-top:12px}
+kbd{font:600 .8125em/1 var(--sans);background:var(--btn);border:1px solid var(--btnline);border-bottom-width:2px;border-radius:5px;padding:2px 6px}
+.legend{display:inline-grid;place-items:center;width:1.5em;height:1.5em;vertical-align:-.35em;background:var(--cell);border:1px solid var(--line);border-radius:3px}
+.legend::before{content:"";width:62%;height:62%;background:var(--cross);-webkit-mask:var(--i-x) center/contain no-repeat;mask:var(--i-x) center/contain no-repeat}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:2px 0 4px;border:1px solid var(--frameline);border-radius:12px;background:var(--well)}
+.stats div{padding:11px 4px 10px;text-align:center;font-size:.75rem;line-height:1.3;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.stats div+div{border-left:1px solid var(--frameline)}
+.stats b{display:block;font:600 1.4375rem/1.25 var(--serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:0;text-transform:none;color:var(--ink)}
+.stats .lamps{display:flex;justify-content:center;margin:3px 0 4px}
+.practice label{display:flex;align-items:center;gap:7px}
+#alist{list-style:none;padding:0;margin:0;border:1px solid var(--frameline);border-radius:12px;overflow:hidden;background:var(--well)}
+#alist li{margin:0}#alist li+li{border-top:1px solid var(--frameline)}
+#alist button{width:100%;min-height:58px;display:grid;grid-template-columns:auto 1fr auto;column-gap:11px;align-items:center;justify-content:stretch;text-align:left;background:transparent;border:0;border-radius:0;box-shadow:none;padding:8px 12px;font-size:1rem}
+#alist button:focus-visible{outline-offset:-3px}
+#alist button[aria-current]{background:var(--btn)}
+#alist .d{display:block;font-size:.9375rem;font-weight:600;white-space:nowrap}#alist .l{display:block;margin-top:2px;font-size:.75rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+#alist .st{font-size:.8125rem;color:var(--muted);text-align:right;white-space:nowrap}#alist .dn .st{color:var(--ink);font-weight:600}
+#alist .lamp{width:15px;height:15px;border-width:2px}
+#alist .sd .lamp{background:radial-gradient(circle,var(--lampoff) 0 2.5px,transparent 3.2px)}
+.dart{position:relative;height:116px;overflow:hidden;border-radius:17px 17px 0 0;background:linear-gradient(180deg,var(--sky1),var(--sky2) 62%,var(--sky3));border-bottom:1px solid var(--frameline)}
+.dart svg{position:absolute;inset:0;width:100%;height:100%}
+.d-sea{fill:var(--sea1)}
+.dclose{position:absolute;top:8px;right:8px;z-index:7;margin:0}
+.done{text-align:center;padding-top:18px}
+.done h2{justify-content:center;font-size:1.875rem;margin-bottom:6px}
+#dtext{color:var(--muted);margin-bottom:14px}
+#sharebox{display:block;width:100%;margin-top:12px;font:.875rem/1.5 var(--sans);text-align:left;background:var(--cell);color:var(--ink);border:1px solid var(--frameline);border-radius:12px;padding:10px 12px;resize:none}
+.done .rowbtn{margin-top:12px}.done .rowbtn button{flex:1 1 0;white-space:nowrap}
+.note{margin:14px 0 0;font-size:.875rem;color:var(--muted)}
+
+/* ----- motion: a placed beacon lights up, a hint pulses once, a solve lights the beacons in turn and sweeps one beam ----- */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes lit{0%{transform:scale(.5);opacity:.2}60%{transform:scale(1.14);opacity:1}100%{transform:scale(1)}}
+  @keyframes spill{0%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.18)}100%{transform:scale(1)}}
+  @keyframes relit{0%{transform:scale(.62);filter:brightness(.55) saturate(.4)}55%{transform:scale(1.28);filter:brightness(1.35)}100%{transform:scale(1);filter:none}}
+  @keyframes respill{0%{opacity:0;transform:scale(.3)}55%{opacity:1;transform:scale(1.5)}100%{opacity:1;transform:scale(1)}}
+  @keyframes sweep{to{transform:translateX(215%) skewX(-14deg)}}
+  @keyframes hpulse{35%{opacity:.4}}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+  @keyframes fade{from{opacity:0}}
+  @keyframes lampon{from{opacity:0}}
+  button:not(.cell){transition:background-color .12s,transform .08s}
+  .cell.b::before{animation:lit .38s cubic-bezier(.16,1,.3,1)}
+  .cell.b::after{animation:spill .55s cubic-bezier(.16,1,.3,1)}
+  .cell.h-line,.cell.h-src,.cell.h-x,.cell.h-g,.cell.h-b{animation:hpulse .55s ease-out}
+  .grid.winning .cell.b::before{animation:relit .5s cubic-bezier(.16,1,.3,1) calc(var(--k,0)*90ms) both}
+  .grid.winning .cell.b::after{animation:respill .6s cubic-bezier(.16,1,.3,1) calc(var(--k,0)*90ms) both}
+  .grid.winning::after{content:"";position:absolute;z-index:5;pointer-events:none;inset:-20% auto -20% 0;width:55%;background:linear-gradient(90deg,rgba(255,220,140,0),var(--beamc) 42%,var(--beamc) 58%,rgba(255,220,140,0));transform:translateX(-125%) skewX(-14deg);animation:sweep 1.6s cubic-bezier(.4,0,.6,1) .1s both}
+  dialog[open]{animation:rise .26s cubic-bezier(.16,1,.3,1)}
+  dialog[open]::backdrop{animation:fade .26s ease-out}
+  #dDone[open] .c-beam,#dDone[open] .c-halo{animation:lampon .6s ease-out .15s both}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6.5"/></symbol>
+  <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z"/></symbol>
+  <symbol id="i-clear" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l.8 13h9.4l.8-13"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.9 2.1c-.9.6-1.5 1.1-1.5 2.3M12 17h.01"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 28 28"><circle class="mk-r" cx="14" cy="14" r="12.4"/><circle class="mk-d" cx="14" cy="14" r="6.4"/></symbol>
+  <linearGradient id="g-beam" x1="1" x2="0"><stop offset="0" stop-color="#ffd27a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient>
+  <linearGradient id="g-beam2" x1="0" x2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient>
+  <radialGradient id="g-halo"><stop offset="0" stop-color="#ffd98f" stop-opacity=".95"/><stop offset=".25" stop-color="#ffc55c" stop-opacity=".45"/><stop offset="1" stop-color="#ffc55c" stop-opacity="0"/></radialGradient>
+  <filter id="g-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 0"/></filter>
+  <g id="lh"><path class="c-tower" d="M365 108 368.4 56h7.2L379 108Z"/><path class="c-band" d="M367.3 73h9.4l.8 12h-11Z"/><rect class="c-tower" x="366" y="52" width="12" height="4" rx="1"/><rect class="c-tower" x="368.5" y="41" width="7" height="11"/><path class="c-tower" d="M366.5 41 372 33l5.5 8Z"/><rect class="c-lamp" x="369.6" y="43" width="4.8" height="7" rx="1"/></g>
+</defs></svg>
+<div class="scene" aria-hidden="true">
+  <div class="sea"></div>
+  <svg class="coast" viewBox="0 0 460 170" focusable="false">
+    <path class="c-beam" d="M372 46-240-30v96Z" fill="url(#g-beam)"/>
+    <path class="c-land" d="M0 170C80 168 140 152 200 138 255 125 300 114 345 109 385 105 420 104 460 100V170Z"/>
+    <use href="#lh"/>
+    <circle class="c-halo" cx="372" cy="46" r="30" fill="url(#g-halo)"/>
+  </svg>
+  <svg class="grain" focusable="false"><rect width="100%" height="100%" filter="url(#g-grain)"/></svg>
+</div>
+<header>
+  <h1><svg class="mark" aria-hidden="true" focusable="false"><use href="#i-mark"/></svg>Beacon Steps</h1>
+  <nav aria-label="Menu">
+    <button id="bHelp" aria-label="How to play"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span class="lbl">Help</span></button>
+    <button id="bArchive"><svg class="ic" aria-hidden="true"><use href="#i-archive"/></svg><span class="lbl">Archive</span></button>
+    <button id="bTheme"><svg class="ic i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="ic i-sun" aria-hidden="true"><use href="#i-sun"/></svg><span class="lbl" id="bThemeL">Dark</span></button>
+  </nav>
+</header>
+<main>
+  <div id="meta"><div id="plabel"></div><div class="mright"><button id="bToday" aria-label="Back to today" hidden>Today</button><span id="timer" aria-label="Time">0:00</span></div></div>
+  <div class="board"><div id="grid" class="grid" role="grid" aria-label="Puzzle grid"></div></div>
+  <p id="msg" role="status" aria-live="polite"></p>
+  <div id="tools">
+    <div class="seg" role="group" aria-label="What a tap does">
+      <button id="mX" aria-pressed="true" title="Tap goes: empty, cross, beacon. Drag to draw crosses. Key M switches."><span class="gx" aria-hidden="true"></span>Cross</button>
+      <button id="mB" aria-pressed="false" title="Tap places or removes a beacon. Key M switches."><span class="gb" aria-hidden="true"></span>Beacon</button>
+    </div>
+    <button id="bUndo" aria-label="Undo" title="Undo (Z)"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg></button>
+    <button id="bRedo" aria-label="Redo" title="Redo (Y)"><svg class="ic" aria-hidden="true"><use href="#i-redo"/></svg></button>
+    <button id="bCheck" title="Show marks that are wrong"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Check</button>
+    <button id="bHint" title="Show the next logical step (H)"><svg class="ic" aria-hidden="true"><use href="#i-hint"/></svg>Hint</button>
+    <button id="bReset" title="Clear the grid. Undo brings it back."><svg class="ic" aria-hidden="true"><use href="#i-clear"/></svg>Clear</button>
+    <button id="bShare" class="pri" hidden>Share</button>
+  </div>
+  <section id="hint" hidden aria-live="polite">
+    <h2 id="hname"></h2><p id="htext"></p>
+    <div class="rowbtn"><button id="hApply" class="pri">Apply this step</button><button id="hClose">Close hint</button></div>
+  </section>
+</main>
+<footer>
+  <p>One puzzle a day. No account. Nothing is sent anywhere.</p>
+  <p><a href="https://github.com/j0narch3r/beacon-game">Source code on GitHub</a></p>
+</footer>
+
+<dialog id="dHelp" aria-labelledby="hh">
+  <div class="dhead"><h2 id="hh"><svg class="mark" aria-hidden="true" focusable="false"><use href="#i-mark"/></svg>How to play</h2><form method="dialog"><button class="icon" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></form></div>
+  <div class="dbody">
+  <ol class="rules" role="list">
+    <li>Place beacons so that every row and every column has exactly one.</li>
+    <li>A number tells you how many steps it is to the nearest beacon. Steps go up, down, left or right. Diagonal steps do not count.</li>
+    <li>A cell with a number never holds a beacon.</li>
+  </ol>
+  <p>So a 2 has at least one beacon exactly 2 steps away, and no beacon closer than that. Each puzzle has one answer, and you can reach it with logic alone.</p>
+  <h3>Worked example</h3>
+  <div id="exgrid" class="grid" style="--n:4" aria-hidden="true"></div>
+  <p id="extext"></p>
+  <div class="rowbtn"><button id="exBack">Back</button><button id="exNext" class="pri">Next step</button></div>
+  <h3>Controls</h3>
+  <ul>
+    <li><b>Touch or mouse.</b> Tap a cell to go from empty to a cross <span class="legend" aria-hidden="true"></span>, then to a beacon, then back to empty. Drag across cells to draw crosses. A cross is your own note that a cell is empty.</li>
+    <li>Choose <b>Beacon</b> below the grid to place a beacon with one tap. A right-click also does this.</li>
+    <li>Tap a number to see its ring. The ring is every cell at exactly that many steps. Tap the number again to hide the ring.</li>
+    <li><b>Keyboard.</b> Arrow keys move. <kbd>Space</kbd> acts like a tap. <kbd>X</kbd> sets a cross, <kbd>B</kbd> sets a beacon, <kbd>Delete</kbd> clears. <kbd>Z</kbd> is undo, <kbd>Y</kbd> is redo, <kbd>H</kbd> is hint, <kbd>M</kbd> switches the tap mode.</li>
+    <li>A cell that shares a row or column with one of your beacons shows a small dot.</li>
+    <li><b>Check</b> outlines marks that are wrong. <b>Hint</b> shows the next logical step and the name of its rule.</li>
+    <li>A striped cell with a dashed outline breaks a rule. A number shows a small tick when its nearest beacon is at the right distance.</li>
+  </ul>
+  <h3>The daily puzzle</h3>
+  <p>Everyone gets the same puzzle on the same date. Monday is the easiest day and Sunday is the hardest. The archive holds every past day and a practice mode. Your progress is saved in this browser only.</p>
+  </div>
+</dialog>
+
+<dialog id="dArchive" aria-labelledby="ah">
+  <div class="dhead"><h2 id="ah"><svg class="mark" aria-hidden="true" focusable="false"><use href="#i-mark"/></svg>Archive</h2><form method="dialog"><button class="icon" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></form></div>
+  <div class="dbody">
+  <div class="stats" id="astats"></div>
+  <h3>Practice</h3>
+  <p>A practice puzzle is new each time. It does not count for your streak.</p>
+  <div class="rowbtn practice">
+    <label>Level <select id="pGrade"><option value="0">Easy</option><option value="1" selected>Medium</option><option value="2">Hard</option><option value="3">Expert</option></select></label>
+    <label>Size <select id="pSize"><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option></select></label>
+    <button id="pNew" class="pri">New practice puzzle</button>
+  </div>
+  <h3>Daily puzzles</h3>
+  <ul id="alist"></ul>
+  </div>
+</dialog>
+
+<dialog id="dDone" aria-labelledby="dh">
+  <div class="dart" aria-hidden="true"><svg viewBox="0 0 540 116" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <path class="c-beam" d="M270 36-60 0v70Z" fill="url(#g-beam)"/><path class="c-beam" d="M270 36 600 6v62Z" fill="url(#g-beam2)"/>
+    <rect class="d-sea" y="100" width="540" height="16"/>
+    <path class="c-land" d="M150 100c50-1 80-2 120-2s80 1 120 2v3H150Z"/>
+    <use href="#lh" transform="translate(-102 -10)"/>
+    <circle class="c-halo" cx="270" cy="36" r="34" fill="url(#g-halo)"/>
+  </svg></div>
+  <form method="dialog" class="dclose"><button class="icon" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></form>
+  <div class="dbody done">
+    <h2 id="dh">Solved</h2>
+    <p id="dtext"></p>
+    <div class="stats" id="dstats"></div>
+    <textarea id="sharebox" rows="4" readonly aria-label="Result text to share"></textarea>
+    <div class="rowbtn"><button id="dShare" class="pri">Copy result</button><button id="dArch">Open archive</button></div>
+    <p class="note">The next puzzle starts at midnight, your local time.</p>
+  </div>
+</dialog>
+<script>/*CORE-BEGIN*/
+/* Beacon Steps core: puzzle parsing, full solver, rule-based solver, grading.
+   This file is copied into index.html by build.js. check.js runs the copy inside index.html. */
+(function (root) {
+  'use strict';
+  var GRADES = ['Easy', 'Medium', 'Hard', 'Expert'];
+  var RULES = {
+    diamond:   { name: 'Too close',      tier: 0 },
+    line:      { name: 'Row and column', tier: 0 },
+    last:      { name: 'Last cell',      tier: 0 },
+    ringLast:  { name: 'Last ring cell', tier: 0 },
+    ringLine:  { name: 'Ring in a line', tier: 1 },
+    ringCross: { name: 'Ring crossing',  tier: 2 },
+    pair:      { name: 'Locked pair',    tier: 3 }
+  };
+  var ORDER = ['diamond', 'line', 'last', 'ringLast', 'ringLine', 'ringCross', 'pair'];
+  function dist(a, b, c, d) { return Math.abs(a - c) + Math.abs(b - d); }
+
+  // A puzzle string has n*n characters, row by row. '.' is a blank cell. A digit is a clue.
+  function parse(str) {
+    var n = Math.round(Math.sqrt(str.length)), clues = [];
+    if (n * n !== str.length) throw new Error('bad puzzle length');
+    for (var i = 0; i < str.length; i++) {
+      if (str[i] === '.') continue;
+      var d = parseInt(str[i], 36);
+      if (!(d >= 1)) throw new Error('bad clue');
+      clues.push({ r: (i / n) | 0, c: i % n, d: d });
+    }
+    return { n: n, clues: clues };
+  }
+
+  // Full search. Returns up to `limit` solutions. A solution is an array: row -> column of its beacon.
+  function solveAll(n, clues, limit) {
+    var forb = new Uint8Array(n * n), out = [], p = [], used = [], r, c, k;
+    for (k = 0; k < clues.length; k++)
+      for (r = 0; r < n; r++) for (c = 0; c < n; c++)
+        if (dist(r, c, clues[k].r, clues[k].c) < clues[k].d) forb[r * n + c] = 1;
+    function leafOK() {
+      for (var k = 0; k < clues.length; k++) {
+        var ok = false;
+        for (var i = 0; i < n && !ok; i++) ok = dist(clues[k].r, clues[k].c, i, p[i]) === clues[k].d;
+        if (!ok) return false;
+      }
+      return true;
+    }
+    (function go(r) {
+      if (out.length >= limit) return;
+      if (r === n) { if (leafOK()) out.push(p.slice()); return; }
+      for (var c = 0; c < n; c++) {
+        if (used[c] || forb[r * n + c]) continue;
+        used[c] = true; p[r] = c; go(r + 1); used[c] = false;
+      }
+    })(0);
+    return out;
+  }
+
+  // The answer checker. It tests the rules directly and does not need the stored solution.
+  function checkAnswer(n, clues, rows) {
+    var seen = [], r, k, i;
+    for (r = 0; r < n; r++) { if (!(rows[r] >= 0 && rows[r] < n) || seen[rows[r]]) return false; seen[rows[r]] = true; }
+    for (k = 0; k < clues.length; k++) {
+      var m = 99;
+      for (i = 0; i < n; i++) m = Math.min(m, dist(clues[k].r, clues[k].c, i, rows[i]));
+      if (m !== clues[k].d) return false;
+    }
+    return true;
+  }
+
+  // Solver state. open[r*n+c] = 1 while the cell can still hold a beacon. row[r] = column of a placed beacon, or -1.
+  function newState(n, clues, beacons, crosses) {
+    var S = { n: n, clues: clues, open: new Uint8Array(n * n).fill(1), row: new Array(n).fill(-1) }, i;
+    for (i = 0; i < clues.length; i++) S.open[clues[i].r * n + clues[i].c] = 0;
+    if (crosses) for (i = 0; i < crosses.length; i++) S.open[crosses[i][0] * n + crosses[i][1]] = 0;
+    if (beacons) for (i = 0; i < beacons.length; i++) { S.row[beacons[i][0]] = beacons[i][1]; S.open[beacons[i][0] * n + beacons[i][1]] = 1; }
+    return S;
+  }
+  function ring(S, k) {
+    var n = S.n, L = [], sat = false;
+    for (var r = 0; r < n; r++) {
+      var w = k.d - Math.abs(r - k.r);
+      if (w < 0) continue;
+      var cs = w ? [k.c - w, k.c + w] : [k.c];
+      for (var j = 0; j < cs.length; j++) {
+        var c = cs[j];
+        if (c < 0 || c >= n || !S.open[r * n + c]) continue;
+        L.push([r, c]);
+        if (S.row[r] === c) sat = true;
+      }
+    }
+    return { L: L, sat: sat };
+  }
+  var FIND = {
+    diamond: function (S) {
+      var n = S.n;
+      for (var i = 0; i < S.clues.length; i++) {
+        var k = S.clues[i], rm = [];
+        for (var r = 0; r < n; r++) for (var c = 0; c < n; c++)
+          if (S.open[r * n + c] && dist(r, c, k.r, k.c) < k.d) rm.push([r, c]);
+        if (rm.length) return { clue: i, remove: rm,
+          text: 'Every cell fewer than ' + k.d + ' steps from this ' + k.d + ' is empty. A beacon there would be too close.' };
+      }
+    },
+    line: function (S) {
+      var n = S.n;
+      for (var r = 0; r < n; r++) {
+        var c = S.row[r], rm = [];
+        if (c < 0) continue;
+        for (var i = 0; i < n; i++) {
+          if (i !== c && S.open[r * n + i]) rm.push([r, i]);
+          if (i !== r && S.open[i * n + c]) rm.push([i, c]);
+        }
+        if (rm.length) return { from: [r, c], remove: rm,
+          text: 'This beacon is the only one in its row and its column. Every other cell in that row and column is empty.' };
+      }
+    },
+    last: function (S) {
+      var n = S.n, r, c, k, at;
+      var colHas = []; for (r = 0; r < n; r++) if (S.row[r] >= 0) colHas[S.row[r]] = true;
+      for (r = 0; r < n; r++) {
+        if (S.row[r] >= 0) continue;
+        for (k = 0, c = 0; c < n; c++) if (S.open[r * n + c]) { k++; at = c; }
+        if (k === 1) return { place: [r, at], rows: [r], text: 'Row ' + (r + 1) + ' has one open cell left. Its beacon goes there.' };
+      }
+      for (c = 0; c < n; c++) {
+        if (colHas[c]) continue;
+        for (k = 0, r = 0; r < n; r++) if (S.open[r * n + c]) { k++; at = r; }
+        if (k === 1) return { place: [at, c], cols: [c], text: 'Column ' + (c + 1) + ' has one open cell left. Its beacon goes there.' };
+      }
+    },
+    ringLast: function (S) {
+      for (var i = 0; i < S.clues.length; i++) {
+        var k = S.clues[i], g = ring(S, k);
+        if (!g.sat && g.L.length === 1) return { clue: i, place: g.L[0], ring: g.L,
+          text: 'This ' + k.d + ' needs a beacon exactly ' + k.d + (k.d === 1 ? ' step' : ' steps') + ' away. One such cell is still open, so the beacon goes there.' };
+      }
+    },
+    ringLine: function (S) {
+      var n = S.n;
+      for (var i = 0; i < S.clues.length; i++) {
+        var k = S.clues[i], g = ring(S, k), L = g.L;
+        if (g.sat || L.length < 2) continue;
+        for (var axis = 0; axis < 2; axis++) {
+          var v = L[0][axis];
+          if (!L.every(function (l) { return l[axis] === v; })) continue;
+          var rm = [];
+          for (var j = 0; j < n; j++) {
+            var r = axis ? j : v, c = axis ? v : j;
+            if (S.open[r * n + c] && !L.some(function (l) { return l[0] === r && l[1] === c; })) rm.push([r, c]);
+          }
+          var what = (axis ? 'column ' : 'row ') + (v + 1);
+          if (rm.length) return { clue: i, ring: L, remove: rm, rows: axis ? [] : [v], cols: axis ? [v] : [],
+            text: 'Every open cell ' + k.d + ' steps from this ' + k.d + ' is in ' + what + '. The beacon of ' + what + ' must be one of them, so the other cells in ' + what + ' are empty.' };
+        }
+      }
+    },
+    ringCross: function (S) {
+      var n = S.n;
+      for (var i = 0; i < S.clues.length; i++) {
+        var k = S.clues[i], g = ring(S, k), L = g.L, rm = [];
+        if (g.sat || L.length < 2) continue;
+        for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+          if (!S.open[r * n + c] || S.row[r] === c) continue;
+          if (L.some(function (l) { return l[0] === r && l[1] === c; })) continue;
+          if (L.every(function (l) { return l[0] === r || l[1] === c; })) rm.push([r, c]);
+        }
+        if (rm.length) return { clue: i, ring: L, remove: rm,
+          text: 'A beacon in a marked cell would share a row or column with every open cell ' + k.d + ' steps from this ' + k.d + '. The ' + k.d + ' would then have no beacon at the right distance. The marked cells are empty.' };
+      }
+    },
+    pair: function (S) {
+      var n = S.n;
+      for (var T = 0; T < 2; T++) {
+        var sets = [], i, j, m;
+        for (i = 0; i < n; i++) { var s = []; for (j = 0; j < n; j++) if (T ? S.open[j * n + i] : S.open[i * n + j]) s.push(j); sets.push(s); }
+        for (i = 0; i < n; i++) for (m = i + 1; m < n; m++) {
+          var a = sets[i], b = sets[m];
+          if (a.length !== 2 || b.length !== 2 || a[0] !== b[0] || a[1] !== b[1]) continue;
+          var rm = [];
+          for (var o = 0; o < n; o++) {
+            if (o === i || o === m) continue;
+            for (j = 0; j < 2; j++) if (T ? S.open[a[j] * n + o] : S.open[o * n + a[j]]) rm.push(T ? [a[j], o] : [o, a[j]]);
+          }
+          var A = T ? 'Columns ' : 'Rows ', B = T ? 'rows ' : 'columns ';
+          if (rm.length) return { remove: rm, rows: T ? a : [i, m], cols: T ? [i, m] : a,
+            text: A + (i + 1) + ' and ' + (m + 1) + ' can only use ' + B + (a[0] + 1) + ' and ' + (a[1] + 1) + '. Their two beacons fill those ' + B.trim() + ', so the other cells there are empty.' };
+        }
+      }
+    }
+  };
+  // The next deduction from state S using rules up to maxTier. Returns null when no rule applies.
+  function findStep(S, maxTier) {
+    for (var i = 0; i < ORDER.length; i++) {
+      var key = ORDER[i];
+      if (RULES[key].tier > maxTier) break;
+      var st = FIND[key](S);
+      if (st) { st.rule = key; st.name = RULES[key].name; st.tier = RULES[key].tier; return st; }
+    }
+    return null;
+  }
+  function applyStep(S, st) {
+    if (st.place) S.row[st.place[0]] = st.place[1];
+    if (st.remove) for (var i = 0; i < st.remove.length; i++) S.open[st.remove[i][0] * S.n + st.remove[i][1]] = 0;
+  }
+  function isDone(S) { for (var r = 0; r < S.n; r++) if (S.row[r] < 0) return false; return true; }
+  // Rule-based solve with no search.
+  function logicSolve(n, clues, maxTier) {
+    var S = newState(n, clues), steps = [], counts = {};
+    while (!isDone(S)) {
+      var st = findStep(S, maxTier);
+      if (!st) return { solved: false, steps: steps, counts: counts, rows: S.row };
+      applyStep(S, st); steps.push(st); counts[st.rule] = (counts[st.rule] || 0) + 1;
+    }
+    return { solved: true, steps: steps, counts: counts, rows: S.row };
+  }
+  // Grade = the lowest rule tier that solves the puzzle. Returns null if the rules cannot solve it.
+  function grade(n, clues) {
+    for (var t = 0; t < GRADES.length; t++) {
+      var res = logicSolve(n, clues, t);
+      if (res.solved) return { grade: t, steps: res.steps.length, counts: res.counts, rows: res.rows };
+    }
+    return null;
+  }
+  // Smallest of the 8 rotated and mirrored copies of the puzzle string.
+  function canon(str) {
+    var n = Math.round(Math.sqrt(str.length)), best = null;
+    for (var t = 0; t < 8; t++) {
+      var s = '';
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+        var a = r, b = c, x;
+        if (t & 4) { x = a; a = b; b = x; }
+        if (t & 1) a = n - 1 - a;
+        if (t & 2) b = n - 1 - b;
+        s += str[a * n + b];
+      }
+      if (best === null || s < best) best = s;
+    }
+    return best;
+  }
+  // One try at a random puzzle of size n whose grade is exactly `target`. rnd() returns numbers from 0 up to 1.
+  // It picks a random beacon layout, shows every number, then removes numbers one at a time
+  // while the rule-based solver (limited to the target grade's rules) can still solve the puzzle.
+  function shuffle(a, rnd) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function attempt(n, target, rnd) {
+    var p = [], all = [], r, c, i;
+    for (i = 0; i < n; i++) p.push(i);
+    shuffle(p, rnd);
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) {
+      if (p[r] === c) continue;
+      var m = 99;
+      for (i = 0; i < n; i++) m = Math.min(m, dist(r, c, i, p[i]));
+      all.push({ r: r, c: c, d: m });
+    }
+    shuffle(all, rnd);
+    var cl = all.slice();
+    all.forEach(function (k) { var t = cl.filter(function (x) { return x !== k; }); if (logicSolve(n, t, target).solved) cl = t; });
+    cl.sort(function (a, b) { return a.r - b.r || a.c - b.c; });
+    var g = grade(n, cl);
+    if (!g || g.grade !== target) return null;                 // the grade must be exactly the target
+    var s = [];
+    for (i = 0; i < n * n; i++) s.push('.');
+    cl.forEach(function (k) { s[k.r * n + k.c] = String(k.d); });
+    return { str: s.join(''), grade: g.grade, steps: g.steps, rows: p };
+  }
+  var Core = { GRADES: GRADES, attempt: attempt, RULES: RULES, parse: parse, solveAll: solveAll, checkAnswer: checkAnswer, newState: newState,
+    findStep: findStep, applyStep: applyStep, isDone: isDone, logicSolve: logicSolve, grade: grade, canon: canon };
+  if (typeof module !== 'undefined' && module.exports) module.exports = Core; else root.Core = Core;
+})(typeof self !== 'undefined' ? self : this);
+/*CORE-END*/</script>
+<script id="data" type="application/json">
+{"start":"2026-12-11","sum":"dd148f2b145024720bc558f0ae69327d131fe5a3d6ff087b73602f1842651be4","puzzles":[[".....3........................1212.21...........1.2....1........",2,23],[".......1.3..........2.......2......21....2........2.......2....1.................",2,26],["..2........2.....4......3..1....................1....1..........................1",3,25],["........1...............1....2.2...2",0,14],["..1.........2....1......222..............2.......",0,18],["12........1.2...........1......1...........2.....",1,18],["....1.........21.1..............3.....2.....2...................",1,19],["..............1..........2....11...21.......1...........2.......",2,21],[".........3......1.................1..322........3..2..............1.....1........",2,26],["...2..........2.3.............2...................2...1....2.................1..2",3,27],[".......2.11...2........1......1.....",0,13],[".............1...........2..1............4.1..1..",0,15],[".2..........1.......1...3......3....2............",1,18],["4.....1..................1.......1....1..................2.2....",1,19],[".......2............1..31...1.....................3.2...........",2,23],[".........2..3..................2..1...........................1...........12..34.",2,27],[".2.2.............2........2..........1...1...............3...3...................",3,26],["....2.......2....3..................",0,14],["...2.........4...1.2..1..1..................2....",0,15],["...1.2.................112.......2.......21......",1,18],["..2...........1..1...........................11...1........3..2.",1,19],[".......3..........12.....................1..2.............1.32.2",2,22],[".........2.......2....2.......2.2.1.....1............................2...3.2.....",2,28],["...............................4...............2.....................2....1.....2",3,21],["...............2.1...........21....1",0,13],["..2.........1.........3.......................2.4",0,16],["..1...........2...........2.......2...1...3....1.",1,18],[".2...........11....2..1....2......1.....1........2.....1........",1,21],[".2.....3......3........22.........2........1..............2.....",2,23],[".3....1...4.................2................3....2.........3....................",2,24],[".......5...1.......................4...1...3.1...................................",3,21],["............3.2.1..2..1.............",0,14],[".1.....3...1.........1..........2.....1.2..2.....",0,17],["...2..3....................2........112......1...",1,18],[".......1................2........1.............22..3............",1,20],[".......1....................1.....1......2.........1.........2.1",2,20],["........2....2.....2........1.......2.....3......2........................1......",2,24],["............2..........3.........1............1...........2.......2...........3..",3,26],["..2..............21....22.....1.....",0,15],["......3....1..3...........1.....2....1.......3...",0,17],[".1.1............2........2.2..............4...2..",1,19],["......1...2...2..1...2....3...................1.....1...........",1,21],["....2.................2...2.3....2...............12..1..........",2,22],["........51............12...................2.2..............2......23............",2,26],[".......2...........11.....3.....2.......21..............................2...4....",3,28],["..........1..2................3..2..",0,14],["...1.....2............1.1.............2..3.......",0,16],["..22.........2........2.........2..2.......2.....",1,21],["......4....1.....1...........2.....2....4.....11........4.......",1,20],["3..................2.......2.3...............................323",2,22],["5.....1.2............2...........3.................1....................2.......3",2,24],["...2..............12...........2....2.......2............1........2.2..3.........",3,30],["....11..1................1.......1..",0,11],["...21.........1...1...2.....3...1.1..............",0,16],["....2..3.......22..1......1.......1...2..........",1,20],[".1............1........1.2......2........2..1..........13.......",1,21],["...1..2.................2.2........1...............3..1.........",2,22],["................1.......3..3...2...............2..................2......2......2",2,26],["3..4...................1...................1..211...............211..............",3,25],[".2.2..........2...............1.....",0,14],["3.............2.1.1.........1.1........1.........",0,15],["........21..1.......2.......2.1.2......1....1....",1,17],["..3.....2......1....2...........21...................2.2..2.....",1,23],["........3........1.3........2..1..............1..2..............",2,23],[".............21.................1...2......2.1........2..........1.....1....3....",2,24],["2......1........1.....................1..1...............2.....3.....1..2........",3,25],["1.........2.....2............2.1....",0,14],["..............3....2.........3........1..........",0,16],["..2...........2..........3.......3..........1..1.",1,18],["..............1..3.................2...12............2.......1..",1,20],[".......1...221........1............2.1....1.............1.......",2,20],["...................1............3...........2...1..........1.........3.....1.....",2,21],["1.............2..1....3..........2...........3................................4..",3,23],["...33..............1.........2......",0,14],["2.1..........1...........1..211............2.....",0,16],["........211..........3...........2......1........",1,17],[".................3..2...............21.1....1............1..3...",1,20],[".....2.1.........2.................................33........3..",2,20],[".........34......1...1...................2.....1..........2.....1......4.......2.",2,25],["................1.....2..2.....2............3......1..1..................1..4....",3,25],[".12......1.....1..1....2............",0,13],["5.....1...............................22.....2...",0,16],["....3.........2.1...31................1..........",1,17],[".....3.............1...1..........1................1.....2..3...",1,19],["....3...............2............2.....14.........2.1..........3",2,23],["4..........2............2.......3..........3.............3....2.2.........2......",2,29],["...........2......2...2.1...............2.......3...................2...2........",3,29],["...2..................2..2.......121",0,14],["......2...............1.....2..111............2..",0,16],["....3..2...........................1....21.....1.",1,18],["..........3.......3...1..2....1.................1....3......2...",1,21],["....2...2................2..2......3..............2..........1.3",2,26],[".......3......................2..2............4..1............11.................",2,23],["...2........2.............2.3............1...2.............2......1.2.2..........",3,32],[".........211..1........2.2..........",0,14],["...............3............1..........2.1.......",0,15],[".......2...........2....2.....1..1.............2.",1,18],["..1..........2...........3..........................11...1...1..",1,18],["........12..1...........1..2...................12......2..2.....",2,23],[".....1.....................1..2.32...................321...........2.............",2,25],[".......3.1........2112..1................1..........1...........2.............1..",3,24],[".....1.....1........2....2..........",0,13],["......1......1...........1................3.....2",0,15],["....3..............21.......3...11...1...........",1,17],[".2.........1...2.....1..........3....................1..1......1",1,20],[".......3........2.......1.........1..2......3.............3...1.",2,20],[".......2.........4..........11.................2......1.....1.....2........3.....",2,27],["..............1...1..3.......1.....2...............3.............1.....3.3.......",3,28],[".....1........11.............3...1..",0,12],["...3...........22..1......................3.....2",0,18],["4.....2..............2.21..............2.........",1,19],["............1..1....22.....1....3...................22.......1..",1,21],["...........23........1...1..2.............1.............12......",2,22],[".......3...........3.................2..........21............1...3.........3.2..",2,28],[".......2.4...1..............1..1............2.......1...2......1...12.....2......",3,27],[".............2.1.13................2",0,14],[".....4................................3....3.....",0,15],["1...1.........21.............1....1............1.",1,15],["..2....6.........................................3...1.......1..",1,19],["...22..1.......2...2............2.......2....................33.",2,25],["............2..2................1....1............1.........2.....3.....3.......1",2,25],[".............1.......3..........................21............21............21...",3,24],["..1............2.2.1.2......2.......",0,15],[".2.........1....1........3..........12...........",0,16],["......3...1.1....1......2.........13..1..........",1,17],["1.....2....3....................2.1...1........................5",1,20],["....1............1...2.......2.......2.........312..............",2,23],["........4..........3....1...............12........2...........13.............32..",2,24],["1....12.....1...............3............3...............2.................3.....",3,22],["..2...............1....21.2.........",0,14],["3...........2..1...........3...1........1.1......",0,16],[".1...................1.3...............3.........",1,16],["2...........1...........3.22.........11..............1..........",1,21],["....2.....1.......1....3....1......2............1.........21.2..",2,24],[".........2..1..2.........3.........1...........2...................2.......3....1",2,25],["............................2.........122..........1.1...22....................2.",3,26],["..1........3...2.........3..........",0,14],["..........3...2.1................2..1......2..1..",0,17],[".............12.1.....1........2........21.2.....",1,19],["............1........1..2.....1..........2.2.............1....1.",1,20],["...3..1..2...........1...2.................1........2.....22....",2,22],[".........1...........3.....1........2..............33..2......2..................",2,24],["1............1.2....1.....3............1...............1.........3.....2.........",3,25],["...........1....3.............4.....",0,13],["...............2...........3.........1....23.....",0,17],[".1........1.......11..2.......1......1.....1....1",1,15],[".....................2.......23...1....1..1..........1..........",1,19],["....3.1..2.............1..12.........2...........1.............3",2,23],[".....2..4.........4......1.........1..................1........1..3....1.........",2,23],["....1.......1..............3.1....1.....2...........2.2..........2.............4.",3,26],["...1...2.2.........1...1............",0,13],["........1..............1.....2..2...1..1.......3.",0,16],[".2................2..1...1.12.2.1............2.2.",1,20],[".......2..2..1..........12..................12...........21.2...",1,21],["...........2.....1..........1.........1.1....2...........212.2..",2,24],["..........................2...2....2...2......2...........2................2.3..2",2,30],["...................2..23.....1.......1........1....32.....2......................",3,25],["..22.4.................1.......3....",0,15],["...1...3...2..............2...................2..",0,17],["..1...1....1...........3............2............",1,16],[".....2............1..2.1..............1...........21........2...",1,21],["....2.22.....................1....1.....1.....1.........3.......",2,22],["................2..1.1.........21.....................2...2.........4............",2,24],[".....1........1..2.....2.........1.............1...1...3.........................",3,24],[".....1...........21....2........1...",0,13],["......2......1..1...1.......2..............2....3",0,17],["...........2..........2...22..............2...21.",1,20],["..1..3..2...2............1........22.......1.........1..........",1,21],[".2......3...1.................3.1.................3....1........",2,19],[".........1................3..1............33......2....12.........2......32......",2,25],[".1...1..........2.4........3...........1.1..1...1...............1................",3,23],["..11....................2........2.1",0,13],["3.............22..................3.11...........",0,17],[".......2.12......2.........1.12....1.........1...",1,18],["..............2.1........1.....1.................1.......1...3.4",1,19],["....1....3.....11....2.........3...........12.................2.",2,21],["...............1.....3.............2......2..1.2...............1.....33........4.",2,28],["..2..........................3...........2...4....21.................1...........",3,24],[".....3.............1.....1......3...",0,13],["......1..12....2.............2.................3.",0,17],["3....2..2...........1.............11......1......",1,17],["................3...2.........2...2.....1..........1............",1,20],[".........2.3.......3..........2......1............1....1..2.....",2,25],["........2.......................2.....12....2.2............2..............3..22..",2,28],[".................1..2...........3.....1...........1.......1...2.........323......",3,25],[".2...1..............1....22.........",0,14],[".................11.........2...2........2......3",0,17],[".1....2....1..1.......................1..2...11..",1,16],["...12..........1........2..........2........1.......2.....1....2",1,20],["....2.................2..21...1........2...1......3......1......",2,22],["2........2....................3..........2.2..........2..1............21.......1.",2,28],["........2.2...................1....24.......3..............1................3....",3,26],[".1..3......3........2...2...........",0,14],["...1.....2.................2.....2..........11...",0,16],["..3............2....1....1.....1.........3.2.....",1,18],["....................2.1...3...........................21..3.....",1,21],["....2.2..........1...........3.....2...............1............",2,20],["............2.11......1....3............1.................3............4...1...4.",2,23],[".......1...3..1...................................2...3.......4..1...2...........",3,24],[".........2....1...........2...2.....",0,14],["..2...3......................2...........2..1..3.",0,18],[".......2..1.......2......2......2...1.....2......",1,19],[".......5.........11....................21..........2.......1....",1,19],["1...........1.........4..........2......2..2...........1...3....",2,22],["................4....3...............3......2...........2.22....2........3.......",2,27],["...................3.12......1..............2....1.....................1....1.2..",3,25],["..2...........2.....2.1.3...........",0,14],["..22.................................2.2..4......",0,18],["33.......................3.............1......1.1",1,17],["1.....1....1.............1....................1.12.2............",1,19],["..................3........1..........1..3...................2.4",2,22],["...3..1...........3.........2......3.....1..........4...1...............2........",2,24],["......2....1..................1.2.......21........2..32......2...............1...",3,28],["...3.......2............2..........2",0,14],[".........1.2.3.........2.2...........2...........",0,17],[".322..............1..1..1....................1...",1,16],["......2....1....................1......1............1...4....2..",1,19],["................1...1.2....1..3.................4..........3....",2,22],["....1..3.........1...........2..1......1..........................1...1.........2",2,23],[".......2.....1................2.......2..2..1...1........1.........1.............",3,25],["........112......21................3",0,14],["..1.....2..............1......2...1........1...3.",0,16],["..2..........1......11............3...........3..",1,16],["....4.........................................21.........1...1..",1,18],["......3......3....1.....1...11...........2............11......1.",2,21],[".2......4....................2....1...1......2.1....1.....2......1.........2.....",2,27],["...........1...2.........22.1..........3....2....2....1..........................",3,27],["...3........2......11..1............",0,13],["...........2.......3........2..............2...1.",0,17],["...2..4....1...1..............1..1...............",1,16],[".....1....2......1.....1..1...3......2..................1.......",1,19],["...2.......2............2......2.2.............1...12..2.1......",2,27],["......2...1..............2...2...2............2......4...........................",2,25],[".......5....1.....2......................3.......1.2...........................1.",3,23],["......2..........2.2........2.......",0,15],["...1................2..2....2....2.......1.......",0,17],["...1........2..112................2..1.2.........",1,19],[".......1...1............2......22.........................223...",1,21],["........2..3.2.......2....2..............1.......2.............4",2,24],["........31......2..................1....2......2..3..................2......1....",2,25],[".........2...3............2....22......1...................................1....1",3,26],["..21.............1......2.2..1......",0,14],[".................2....1.......2....1.2..11.......",0,16],["1...........1.2.2..............1.........2.....2.",1,18],["...3........2..1.........3.................................3....",1,20],["....2....1...1.......................12..1....1.............21..",2,23],["................2.3.12..........2.......2............3.....3......2....1.2.......",2,29],["...3...1......................33......2................2.............2...2.....3.",3,27],[".......3......2....................4",0,14],["1..........2..............................22.2...",0,17],[".1....4.........2.......2...122.................1",1,18],[".1..2...1..........3.........2...............2...............33.",1,22],["......123.3....................1........................1....4..",2,20],["...2.......1.....1..................1..3........2......2......2..........2....3..",2,26],[".....1............3.....1.2............2...2.......1.3................2...1......",3,27],["......111.....1...............2...2.",0,13],["........2....3.........3....................21...",0,17],["..2..........1..21....1...1..........1..2......1.",1,17],["...3.........2...............2....2....1..1.........2.....3.....",1,22],["..........................2...1..1.....2....1..........2...3....",2,23],["...2........1......22....................................2...1..........3..3.....",2,25],["......3.........2............1.2.......2.1..................21..3.......3.....1..",3,28],["....2......12.................2.2...",0,15],["2....2....2........................3....1...1....",0,17],[".1...............2....22................32....1..",1,18],["4...2.........2.......................1....1.............1.....4",1,20],["............2....2.....1.....2..........2...22...2.2............",2,24],["....11............32............2.......21..1..........1...3......2.2............",2,23],[".....1..3..........2..2......12.....2..........................2..1..1.......2...",3,28],["........1..11....1...........3.2....",0,13],[".....3.............1......2.3...2............1.1.",0,17],["...1....1.1...............1.1..........3........2",1,15],["2....1.......2....2......1..2..................................5",1,21],["4............2...1.........12...1.........1...........2...3.....",2,23],["........1.........3.1........2......1.....2.3.........2.....................2...3",2,27],["2.....2..................2.........2..1.........2...1...2........2.....2........1",3,34],["3....2.....2........1........1......",0,14],["...............11..2............1......1.23.2....",0,17],[".....1.........3.....3............1.1..........2.",1,17],["....2...............1............3.....1.........1......3......1",1,19],["...3.............2..1...2.......1.........1....3.....3........3.",2,21],["............2............2.3......................3.......1...........2....1.....",2,24],["......3..12......2...................3......3.......................2.....1......",3,23],["..2..2.1.............1.............2",0,14],[".4.....4.........2................3.............3",0,18],["......1.........2................1..1......1..1..",1,15],["....1.21............1....3.........................1..........3.",1,19],[".....2.....1...31....................2....2.1....1..............",2,21],["...1.....2......3.....1...1.....1.......1...............1............1.........3.",2,23],["......................2.............2.3....1.......21............3...............",3,25],["3..........2....1.............2.....",0,14],[".......2.......2.12.........2....2.............2.",0,19],["..2............3..........11.................2.1.",1,17],["...1.1............2..2................2......2......1...3.......",1,21],["..12.........3...1....................1.1.2.....................",2,20],["...3............1..................1.....3.3..1................4...1...........3.",2,23],[".12..2....2........................2.23.2..................2...............2.....",3,28],["...3...........2..2.1...............",0,14],[".......1.1.2.....2.................1...........22",0,17],["..1..................1.112.1..1...............2..",1,16],["...1..................1.3.....11.....1.......1.1.1.........2.2..",1,22],[".1..3......2........1..22.............2...2.1..........13.......",2,23],["....3.....11....................2.21..........2.......2..............1........2..",2,26],["...............2.....1....2..1..1........2......1....3......1.............1...1..",3,26],["...1...2.......2........2.....2.....",0,15],["...1........3..............2...2.2...2...........",0,18],["3.....12..1..............2.2..1...1........1....3",1,19],["....3.1.1..2..............................2.......2......3...2..",1,22],["3........1.....2...1...1..1.......1..2......2.................2.",2,22],["2.....3..........1...............1..2.................2.......3........3.........",2,26],[".3....1....1......2......2....1............2............................4.......3",3,26],[".....2......1..22...1...............",0,14],["......12......2.......1...............2....3.....",0,17],["...1......1.1......1......2....1...........1....2",1,18],["..11.......1..1....................1..........1.....1.....1.....",1,16],[".1....2...3......................1..2............1........1...33",2,22],["..4.....................1............2...22..........31..............3...1..2....",2,25],["....1...5............1.......1............2...11.......................2.........",3,25],["....3.1.....1..2.......1..2.........",0,14],[".......3..2...3..........1...............3..2.2..",0,18],["................1.1...........2.2..21............",1,17],[".2......1.2.......1..1................1.2............1..........",1,20],[".3......1.1............3....................1....2..2..1........",2,20],["...2....5.........3............1..........12.1.2................................2",2,26],["...............1..............3.1....2..........1..1.......2...111...............",3,26],[".......22..1..1..1.......1..........",0,13],["...2.2...2..................1.....2..2....3.1....",0,19],["3..1..2..................1..................1.2.2",1,19],["1...3.......32.........2.....................2...11...2.........",1,21],["...2.............1............2......1.31........2............3.",2,23],["4..............2......12.2.1...1..............2..............22..................",2,26],["..1.........1.1..1.........3....2.2........2.....................1...........2...",3,26],["3..................1..1...2..2......",0,14],[".....2..3..................1...2.2...1...........",0,17],["2.....3...1...........2......1....1...12...2.....",1,19],["...2......11............2..2........2.........3.............1...",1,21],["2..........1.2.......1..3....1....1...........1.................",2,21],["..............2....1.2....1...........2.1..........2...........2............3...2",2,27],[".2..1........2..............1.............2..........2...........2.............4.",3,25],["......2.........2.............211...",0,14],["...........2......2.2.......2.......23.....3.....",0,18],[".2....1.1..1..3.............................1..2.",1,17],["....2....2.....2..............1..1..............1........1...2.1",1,22],["22..........2........11...2.........2...................2.....2.",2,25],["..2...2...3.......................21.....22........2....................1.......2",2,27],[".........2...............2.............333.........................1.......1....2",3,27],[".........1..1..2..11.......11.......",0,12],[".....2........3..111................2............",0,16],[".1.........22.............1.2......1..2......1...",1,20],["...........2........1.....2.2..........1..............113.......",1,21],["......................2..2............1.2....1.........2.2......",2,23],[".......4.........3....................1..2.....2....1.4.........4...............3",2,26],["...11..........2.3.........4...................1..............2...............3..",3,24],["...12....2...1.......1........1..1..",0,13],["...2.3........3...1.........1...................3",0,17],["3.12.............1...2......................2...4",1,18],["...........1......1...1...............3.........3........1.....1",1,18],["3..2.......................2...1......1..2.....21...1...........",2,26],["..1...................3........2....................2......2...........433......3",2,25],["..1...................2...2..........2.........2.......1......2...2.....1........",3,27],["....33..1...2..................1....",0,14],["................2.1....1.....................3.32",0,16],["......1.........1...........2..............2..2..",1,17],["........1....2..........1....2....23............2.......1.......",1,21],[".........2.................2....3....1.......1........2....2....",2,21]]}
+</script><!--DATA-END-->
+<script>
+(function () {
+'use strict';
+var C = self.Core, $ = function (id) { return document.getElementById(id); };
+var DATA = JSON.parse($('data').textContent), TOTAL = DATA.puzzles.length, START = DATA.start, DAY = 86400000;
+var KEY = 'beacon-steps:v1', SELFTEST = location.hash === '#selftest';
+var store = { games: {} }, G = null, els = [], mode = 'x', drag = null;
+try { var raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.games) store = raw; } catch (e) {}
+function save() { if (SELFTEST) return; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+// ----- dates -----
+function pad(x) { return (x < 10 ? '0' : '') + x; }
+function utc(s) { var p = s.split('-'); return Date.UTC(+p[0], p[1] - 1, +p[2]); }
+function idxOf(s) { return Math.round((utc(s) - utc(START)) / DAY); }
+function dateAt(i) { return new Date(utc(START) + i * DAY).toISOString().slice(0, 10); }
+function today() { var d = new Date(), s = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); return idxOf(s) < 0 ? START : s; }
+function nice(s) { return new Date(utc(s)).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+function fmt(t) { return Math.floor(t / 60) + ':' + pad(t % 60); }
+function entry(i) { return DATA.puzzles[((i % TOTAL) + TOTAL) % TOTAL]; }   // after the last puzzle the list starts again
+function sizeOf(e) { return Math.round(Math.sqrt(e[0].length)); }
+function dist(a, b, c, d) { return Math.abs(a - c) + Math.abs(b - d); }
+
+// ----- drawing (used by the main grid and by the worked example) -----
+function makeCells(box, n, tag) {
+  box.innerHTML = ''; box.style.setProperty('--n', n);
+  var out = [];
+  for (var r = 0; r < n; r++) {
+    var row = document.createElement('div'); row.setAttribute('role', 'row');
+    for (var c = 0; c < n; c++) {
+      var el = document.createElement(tag); el.className = 'cell';
+      if (tag === 'button') { el.type = 'button'; el.setAttribute('role', 'gridcell'); el.tabIndex = -1; el.dataset.i = r * n + c; }
+      row.appendChild(el); out.push(el);
+    }
+    box.appendChild(row);
+  }
+  return out;
+}
+function draw(cellEls, M) {
+  var n = M.n, cells = M.cells, rowB = [], colB = [], B = [], H = {}, i, r, c, j;
+  for (i = 0; i < n * n; i++) if (cells[i] === 2) { r = (i / n) | 0; c = i % n; rowB[r] = (rowB[r] || 0) + 1; colB[c] = (colB[c] || 0) + 1; B.push([r, c]); }
+  function add(rc, cls) { var q = rc[0] * n + rc[1]; H[q] = (H[q] || '') + ' ' + cls; }
+  if (M.hint) {
+    var s = M.hint.step;
+    (s.rows || []).forEach(function (r) { for (var q = 0; q < n; q++) add([r, q], 'h-line'); });
+    (s.cols || []).forEach(function (c) { for (var q = 0; q < n; q++) add([q, c], 'h-line'); });
+    if (s.clue != null) add([M.clues[s.clue].r, M.clues[s.clue].c], 'h-src');
+    if (s.from) add(s.from, 'h-src');
+    (s.ring || []).forEach(function (x) { add(x, 'hl-ring'); });
+    (M.hint.ghost || []).forEach(function (x) { add(x, 'h-g'); });
+    (s.remove || []).forEach(function (x) { add(x, 'h-x'); });
+    if (s.place) add(s.place, 'h-b');
+  }
+  var pin = M.pin >= 0 ? M.clues[M.pin] : null;
+  for (i = 0; i < n * n; i++) {
+    r = (i / n) | 0; c = i % n;
+    var k = M.clueAt[i], cls = 'cell', txt = '', lab, bad;
+    if (k >= 0) {
+      var d = M.clues[k].d, near = 99;
+      for (j = 0; j < B.length; j++) near = Math.min(near, dist(r, c, B[j][0], B[j][1]));
+      cls += ' clue' + (near === d ? ' ok' : near < d ? ' bad' : ''); txt = d;
+      lab = 'number ' + d + (near === d ? ', done' : near < d ? ', a beacon is too close' : '');
+    } else if (cells[i] === 2) {
+      bad = rowB[r] > 1 || colB[c] > 1;
+      for (j = 0; j < M.clues.length && !bad; j++) bad = dist(r, c, M.clues[j].r, M.clues[j].c) < M.clues[j].d;
+      cls += ' b' + (bad ? ' bad' : ''); lab = 'beacon' + (bad ? ', breaks a rule' : '');
+    } else if (cells[i] === 1) { cls += ' x'; lab = 'cross'; }
+    else { if (rowB[r] || colB[c]) cls += ' dim'; lab = 'empty'; }
+    if (pin) { var dd = dist(r, c, pin.r, pin.c); cls += dd === 0 ? ' pin' : dd === pin.d ? ' hl-ring' : dd < pin.d ? ' hl-in' : ''; }
+    if (H[i]) cls += H[i];
+    if (M.wrong && M.wrong[i]) { cls += ' wrong'; lab += ', wrong'; }
+    var el = cellEls[i];
+    if (el.className !== cls) el.className = cls;
+    if (el.textContent !== String(txt)) el.textContent = txt;
+    el.setAttribute('aria-label', 'Row ' + (r + 1) + ', column ' + (c + 1) + ', ' + lab);
+  }
+}
+
+// ----- game -----
+function fresh() { return { c: '', t: 0, h: 0, k: 0, done: false }; }
+function openPuzzle(date) { var i = idxOf(date); startGame({ date: date, idx: i, e: entry(i), rec: store.games[date] || fresh(), label: '#' + (i + 1) + ' · ' + nice(date) }); }
+function startGame(o) {
+  var date = o.date, i = o.idx, e = o.e, rec = o.rec, P = C.parse(e[0]), n = P.n, j;
+  var cells = new Uint8Array(n * n), clueAt = new Int8Array(n * n).fill(-1);
+  if (rec.c && rec.c.length === n * n) for (j = 0; j < n * n; j++) cells[j] = +rec.c[j] || 0;
+  P.clues.forEach(function (k, q) { clueAt[k.r * n + k.c] = q; cells[k.r * n + k.c] = 0; });
+  G = { date: date, idx: i, e: e, n: n, clues: P.clues, clueAt: clueAt, cells: cells, grade: e[1], rec: rec,
+        sol: C.logicSolve(n, P.clues, 3).rows, undo: [], redo: [], pin: -1, hint: null, wrong: null, focus: 0, running: rec.t > 0 };
+  els = makeCells($('grid'), n, 'button'); els[0].tabIndex = 0;
+  var lp = o.label.split(' · '), sep = '<span class="sep"> · </span>';
+  $('plabel').innerHTML = '<b>' + lp[0] + '</b>' + (lp[1] ? sep + '<span>' + lp[1] + '</span>' : '') + sep + '<span class="pl">' + lamps(e[1]) + C.GRADES[e[1]] + ' ' + n + '×' + n + '</span>';
+  $('bToday').hidden = date === today();
+  say(rec.done ? 'You solved this puzzle in ' + fmt(rec.t) + '.' : !date ? 'This is a practice puzzle. It does not count for your streak.' : date === today() ? '' : 'This is a puzzle from the archive.');
+  render();
+}
+function say(t) { $('msg').textContent = t; }
+function lamps(g) { return '<span class="lamps" data-g="' + g + '" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'; }   // one lit lamp per level step
+// A solve lights the beacons one after another, sweeps one beam over the board, then opens the dialog. No delay with reduced motion.
+function celebrate() {
+  var g = G, grid = $('grid'), k = 0;
+  if (SELFTEST || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { showDone(); return; }
+  for (var i = 0; i < G.n * G.n; i++) if (G.cells[i] === 2) els[i].style.setProperty('--k', k++);
+  grid.classList.add('winning');
+  setTimeout(function () { grid.classList.remove('winning'); if (G === g) showDone(); }, 1900);
+}
+function snap() { return Array.prototype.join.call(G.cells, ''); }
+function restore(s) { for (var j = 0; j < s.length; j++) G.cells[j] = +s[j]; }
+function persist() { G.rec.c = snap(); if (G.date) store.games[G.date] = G.rec; else store.practice = { e: G.e, rec: G.rec }; save(); }
+function render() {
+  draw(els, G);
+  var done = G.rec.done;
+  $('timer').textContent = fmt(G.rec.t);
+  $('bUndo').disabled = done || !G.undo.length; $('bRedo').disabled = done || !G.redo.length;
+  $('bCheck').disabled = $('bHint').disabled = $('bReset').disabled = done;
+  $('bShare').hidden = !done; $('grid').classList.toggle('won', done);
+  $('mX').setAttribute('aria-pressed', mode === 'x'); $('mB').setAttribute('aria-pressed', mode === 'b');
+  $('hint').hidden = !G.hint;
+  if (G.hint) { $('hname').textContent = 'Hint: ' + G.hint.step.name; $('htext').textContent = G.hint.text; }
+}
+function solved() {
+  var n = G.n, rows = [], cnt = 0, i;
+  for (i = 0; i < n * n; i++) if (G.cells[i] === 2) { rows[(i / n) | 0] = i % n; cnt++; }
+  if (cnt !== n) return false;
+  for (i = 0; i < n; i++) if (rows[i] == null) return false;
+  return C.checkAnswer(n, G.clues, rows);
+}
+// Call after any change to the cells. `before` is the snapshot taken before the change.
+function commit(before) {
+  if (snap() === before) { render(); return; }
+  G.undo.push(before); G.redo = []; G.hint = null; G.wrong = null; G.running = true; say('');
+  if (solved()) { G.rec.done = true; G.rec.on = today(); G.pin = -1; persist(); render(); celebrate(); return; }
+  persist(); render();
+}
+function setCell(i, v) { if (G.rec.done || G.clueAt[i] >= 0) return; var b = snap(); G.cells[i] = G.cells[i] === v ? 0 : v; commit(b); }
+function tap(i, direct) {
+  if (G.clueAt[i] >= 0) { G.pin = G.pin === G.clueAt[i] ? -1 : G.clueAt[i]; render(); return; }
+  if (G.rec.done) return;
+  var b = snap(), v = G.cells[i];
+  G.cells[i] = direct ? (v === 2 ? 0 : 2) : (v + 1) % 3;
+  commit(b);
+}
+function undo() { if (G.rec.done || !G.undo.length) return; G.redo.push(snap()); restore(G.undo.pop()); G.hint = G.wrong = null; persist(); render(); }
+function redo() { if (G.rec.done || !G.redo.length) return; G.undo.push(snap()); restore(G.redo.pop()); G.hint = G.wrong = null; persist(); render(); }
+function mistakes() {
+  var n = G.n, w = {}, cnt = 0;
+  for (var i = 0; i < n * n; i++) {
+    var isSol = G.sol[(i / n) | 0] === i % n;
+    if ((G.cells[i] === 2 && !isSol) || (G.cells[i] === 1 && isSol)) { w[i] = true; cnt++; }
+  }
+  return { w: w, cnt: cnt };
+}
+function check() {
+  if (G.rec.done) return;
+  var m = mistakes(); G.rec.k++; G.hint = null; G.wrong = m.cnt ? m.w : null; G.running = true; persist(); render();
+  say(m.cnt === 0 ? 'No mistakes so far.' : m.cnt === 1 ? '1 mark is wrong. It has a dashed outline.' : m.cnt + ' marks are wrong. They have a dashed outline.');
+}
+// The next logical step from the marks on the board. Reuses the rule-based solver.
+function computeHint() {
+  var n = G.n, beacons = [], crosses = [], i, j, st, ghost = [];
+  if (mistakes().cnt) return { error: true };
+  for (i = 0; i < n * n; i++) { if (G.cells[i] === 2) beacons.push([(i / n) | 0, i % n]); else if (G.cells[i] === 1) crosses.push([(i / n) | 0, i % n]); }
+  beacons.forEach(function (b) { for (j = 0; j < n; j++) { if (j !== b[1]) crosses.push([b[0], j]); if (j !== b[0]) crosses.push([j, b[1]]); } });
+  var S = C.newState(n, G.clues, beacons, crosses);
+  while ((st = C.findStep(S, 3)) && st.rule === 'diamond') { ghost = ghost.concat(st.remove); C.applyStep(S, st); }
+  if (!st) {
+    for (i = 0; i < n; i++) if (G.cells[i * n + G.sol[i]] !== 2)
+      return { step: { place: [i, G.sol[i]], name: 'Reveal' }, ghost: [], text: 'None of the named rules applies to these marks. This cell holds a beacon.' };
+    return null;
+  }
+  return { step: st, ghost: ghost, text: (ghost.length ? 'First, cells that are too close to a number are empty. They show a faint cross. Then: ' : '') + st.text };
+}
+function hint() {
+  if (G.rec.done || G.hint) return;
+  var h = computeHint();
+  if (!h) return;
+  if (h.error) { say('A mark on the board is wrong. Press Check to see it.'); return; }
+  G.hint = h; G.wrong = null; G.pin = -1; G.rec.h++; G.running = true; persist(); say(''); render();
+  if (!SELFTEST) $('hint').scrollIntoView({ block: 'nearest' });
+}
+function applyHint(h) {
+  var n = G.n, b = snap();
+  h.ghost.concat(h.step.remove || []).forEach(function (x) { if (G.cells[x[0] * n + x[1]] === 0) G.cells[x[0] * n + x[1]] = 1; });
+  if (h.step.place) G.cells[h.step.place[0] * n + h.step.place[1]] = 2;
+  commit(b);
+}
+
+// ----- pointer and keyboard input -----
+function cellIdx(t) { return t && t.dataset && t.dataset.i != null && t.parentNode && t.parentNode.parentNode === $('grid') ? +t.dataset.i : -1; }
+function focusCell(i) { els[G.focus].tabIndex = -1; G.focus = i; els[i].tabIndex = 0; els[i].focus({ preventScroll: true }); }
+$('grid').addEventListener('pointerdown', function (e) {
+  var i = cellIdx(e.target); if (i < 0) return;
+  e.preventDefault(); $('grid').classList.add('ptr'); focusCell(i);
+  drag = { start: i, before: snap(), moved: false, direct: e.button === 2 || mode === 'b', paint: G.cells[i] === 0 ? 1 : G.cells[i] === 1 ? 0 : -1 };
+});
+$('grid').addEventListener('pointermove', function (e) {
+  if (!drag || drag.direct || drag.paint < 0 || G.rec.done || G.clueAt[drag.start] >= 0) return;
+  var i = cellIdx(document.elementFromPoint(e.clientX, e.clientY));
+  if (i < 0 || (i === drag.start && !drag.moved)) return;
+  if (!drag.moved) { drag.moved = true; G.cells[drag.start] = drag.paint; }
+  if (G.clueAt[i] < 0 && G.cells[i] !== 2) G.cells[i] = drag.paint;
+  draw(els, G);
+});
+window.addEventListener('pointerup', function () {
+  if (!drag) return; var d = drag; drag = null;
+  if (d.moved) commit(d.before); else tap(d.start, d.direct);
+});
+window.addEventListener('pointercancel', function () { if (drag) { restore(drag.before); drag = null; render(); } });
+$('grid').addEventListener('contextmenu', function (e) { e.preventDefault(); });
+document.addEventListener('keydown', function () { $('grid').classList.remove('ptr'); }, true);   // a key press brings the focus ring back
+$('grid').addEventListener('click', function (e) { var i = cellIdx(e.target); if (i >= 0 && e.detail === 0) tap(i, mode === 'b'); });  // screen reader activation
+$('grid').addEventListener('keydown', function (e) {
+  var i = cellIdx(e.target), n = G.n; if (i < 0 || e.ctrlKey || e.metaKey || e.altKey) return;
+  var r = (i / n) | 0, c = i % n, key = e.key.toLowerCase(), used = true;
+  if (key === 'arrowup') focusCell(((r + n - 1) % n) * n + c);
+  else if (key === 'arrowdown') focusCell(((r + 1) % n) * n + c);
+  else if (key === 'arrowleft') focusCell(r * n + (c + n - 1) % n);
+  else if (key === 'arrowright') focusCell(r * n + (c + 1) % n);
+  else if (key === ' ' || key === 'enter') tap(i, mode === 'b');
+  else if (key === 'x') setCell(i, 1);
+  else if (key === 'b') setCell(i, 2);
+  else if (key === 'delete' || key === 'backspace') { if (G.cells[i]) setCell(i, G.cells[i]); }
+  else used = false;
+  if (used) e.preventDefault();
+});
+document.addEventListener('keydown', function (e) {
+  if (document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  var key = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (key === 'z' && e.shiftKey && mod) redo();
+  else if (key === 'z' && (mod || !e.altKey)) undo();
+  else if (key === 'y') redo();
+  else if (mod || e.altKey) return;
+  else if (key === 'h') hint();
+  else if (key === 'm') { mode = mode === 'x' ? 'b' : 'x'; render(); }
+  else return;
+  e.preventDefault();
+});
+$('mX').onclick = function () { mode = 'x'; render(); };
+$('mB').onclick = function () { mode = 'b'; render(); };
+$('bUndo').onclick = undo; $('bRedo').onclick = redo; $('bCheck').onclick = check; $('bHint').onclick = hint;
+$('bReset').onclick = function () { if (G.rec.done) return; var b = snap(); G.cells.fill(0); G.pin = -1; commit(b); say('Grid cleared. Undo brings your marks back.'); };
+$('hApply').onclick = function () { if (G.hint) applyHint(G.hint); };
+$('hClose').onclick = function () { G.hint = null; render(); };
+
+// ----- timer -----
+setInterval(function () {
+  if (!G || !G.running || G.rec.done || document.hidden) return;
+  G.rec.t++; $('timer').textContent = fmt(G.rec.t);
+  if (G.rec.t % 5 === 0) persist();
+}, 1000);
+window.addEventListener('pagehide', function () { if (G && G.running && !G.rec.done) persist(); });
+
+// ----- stats, archive, share -----
+function stats() {
+  var t = idxOf(today()), solvedN = 0, best = 0, run = 0, cur = 0, i, g;
+  for (var d in store.games) if (store.games[d].done) solvedN++;
+  for (i = 0; i <= t; i++) { g = store.games[dateAt(i)]; if (g && g.done && g.on === dateAt(i)) { run++; if (run > best) best = run; } else run = 0; }
+  i = t; g = store.games[dateAt(i)]; if (!(g && g.done && g.on === dateAt(i))) i--;        // today may still be open
+  for (; i >= 0; i--) { g = store.games[dateAt(i)]; if (g && g.done && g.on === dateAt(i)) cur++; else break; }
+  return { n: solvedN, cur: cur, best: best };
+}
+function figs(a) { return a.map(function (x) { return '<div><b>' + x[0] + '</b>' + x[1] + '</div>'; }).join(''); }
+function showArchive() {
+  var t = idxOf(today()), html = '';
+  for (var i = t; i >= 0; i--) {
+    var date = dateAt(i), e = entry(i), g = store.games[date], n = sizeOf(e);
+    var began = g && /[12]/.test(g.c || ''), st = g && g.done ? 'Solved ' + fmt(g.t) : began ? 'Started' : 'Not started';
+    html += '<li><button data-date="' + date + '" class="' + (g && g.done ? 'dn' : began ? 'sd' : '') + '"' + (date === G.date ? ' aria-current="true"' : '') + '><i class="lamp"></i><span><span class="d">#' + (i + 1) + ' · ' + nice(date) + '</span> <span class="l">' + C.GRADES[e[1]] + ' ' + n + '×' + n + '</span></span> <span class="st">' + st + '</span></button></li>';
+  }
+  var pr = store.practice;
+  if (pr && !pr.rec.done) html = '<li><button data-practice="1" class="sd"' + (G.date ? '' : ' aria-current="true"') + '><i class="lamp"></i><span><span class="d">Practice puzzle</span> <span class="l">' + C.GRADES[pr.e[1]] + ' ' + sizeOf(pr.e) + '×' + sizeOf(pr.e) + '</span></span> <span class="st">Started</span></button></li>' + html;
+  var s = stats(); $('astats').innerHTML = figs([[s.n, 'solved'], [s.cur, 'day streak'], [s.best, 'best streak']]); $('alist').innerHTML = html;
+  if ($('dDone').open) $('dDone').close();
+  $('dArchive').showModal();
+}
+$('alist').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (G.running && !G.rec.done) persist();
+  $('dArchive').close();
+  if (b.dataset.practice) startGame({ date: null, idx: -1, e: store.practice.e, rec: store.practice.rec, label: 'Practice' }); else openPuzzle(b.dataset.date);
+});
+// A practice puzzle is made in the browser by the same generator that made the daily puzzles.
+$('pNew').onclick = function () {
+  var n = +$('pSize').value, g = +$('pGrade').value, a = null;
+  if (G.running && !G.rec.done) persist();
+  while (!a) { a = C.attempt(n, g, Math.random); if (a && C.solveAll(n, C.parse(a.str).clues, 2).length !== 1) a = null; }
+  $('dArchive').close();
+  startGame({ date: null, idx: -1, e: [a.str, a.grade, a.steps], rec: fresh(), label: 'Practice' }); persist();
+};
+$('bToday').onclick = function () { if (G.running && !G.rec.done) persist(); openPuzzle(today()); };
+function shareText() {
+  var url = '\nhttps://j0narch3r.github.io/beacon-game/';
+  return (G.date ? 'Beacon Steps #' + (G.idx + 1) + ' · ' + nice(G.date) : 'Beacon Steps practice puzzle') + '\n' + C.GRADES[G.grade] + ' ' + G.n + '×' + G.n + ' · solved in ' + fmt(G.rec.t) +
+    '\nHints ' + G.rec.h + ' · Checks ' + G.rec.k + url;
+}
+function copyShare(btn) {
+  var text = shareText(), ok = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = btn.id === 'bShare' ? 'Share' : 'Copy result'; }, 1500); };
+  var fallback = function () { var ta = $('sharebox'); if (!$('dDone').open) showDone(); ta.value = text; ta.focus(); ta.select(); try { if (document.execCommand('copy')) ok(); } catch (e) {} };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+}
+function showDone() {
+  $('dtext').textContent = 'You solved ' + (G.date ? 'puzzle #' + (G.idx + 1) : 'this practice puzzle') + ' in ' + fmt(G.rec.t) + ' with ' + G.rec.h + (G.rec.h === 1 ? ' hint' : ' hints') + ' and ' + G.rec.k + (G.rec.k === 1 ? ' check.' : ' checks.');
+  $('dstats').innerHTML = figs([[fmt(G.rec.t), 'time'], [stats().cur, 'day streak'], [C.GRADES[G.grade], lamps(G.grade) + 'level']]); $('sharebox').value = shareText();
+  if (!SELFTEST && !$('dDone').open) $('dDone').showModal();
+}
+$('bShare').onclick = function () { copyShare(this); };
+$('dShare').onclick = function () { copyShare(this); };
+$('dArch').onclick = showArchive;
+$('bArchive').onclick = showArchive;
+
+// ----- theme -----
+function setTheme(t) {
+  document.documentElement.dataset.theme = t; $('bThemeL').textContent = t === 'dark' ? 'Light' : 'Dark'; $('bTheme').setAttribute('aria-label', t === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme');
+  Array.prototype.forEach.call(document.querySelectorAll('meta[name=theme-color]'), function (m) { m.content = t === 'dark' ? '#070b17' : '#dce7ed'; });
+}
+setTheme(store.theme || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('bTheme').onclick = function () { store.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(store.theme); save(); };
+
+// ----- how to play: worked example, driven by the same solver -----
+var EX = C.parse('........2....1..'), exSteps = C.logicSolve(4, EX.clues, 3).steps, exAt = 0, exEls = makeCells($('exgrid'), 4, 'div');
+var exClueAt = new Int8Array(16).fill(-1); EX.clues.forEach(function (k, q) { exClueAt[k.r * 4 + k.c] = q; });
+function exRender() {
+  var cells = new Uint8Array(16);
+  for (var s = 0; s < exAt; s++) { (exSteps[s].remove || []).forEach(function (x) { cells[x[0] * 4 + x[1]] = 1; }); if (exSteps[s].place) cells[exSteps[s].place[0] * 4 + exSteps[s].place[1]] = 2; }
+  var st = exSteps[exAt];
+  draw(exEls, { n: 4, clues: EX.clues, clueAt: exClueAt, cells: cells, pin: -1, hint: st ? { step: st, ghost: [] } : null });
+  $('extext').innerHTML = st ? '<b>Step ' + (exAt + 1) + ' of ' + exSteps.length + ': ' + st.name + '.</b> ' + st.text + ' The purple marks show the result.'
+    : '<b>Solved.</b> Every row and column has one beacon. The 2 has its nearest beacon 2 steps away, and the 1 has its nearest beacon 1 step away.';
+  $('exBack').disabled = exAt === 0; $('exNext').disabled = exAt === exSteps.length;
+}
+$('exBack').onclick = function () { exAt--; exRender(); };
+$('exNext').onclick = function () { exAt++; exRender(); };
+$('bHelp').onclick = function () { exAt = 0; exRender(); $('dHelp').showModal(); };
+
+// ----- start -----
+var h = location.hash.slice(1), t0 = today();
+openPuzzle(/^\d{4}-\d\d-\d\d$/.test(h) && idxOf(h) >= 0 && idxOf(h) <= idxOf(t0) ? h : t0);
+exRender();
+if (!store.seenHelp && !SELFTEST) { store.seenHelp = true; save(); $('dHelp').showModal(); }
+
+// Self-test: open index.html#selftest. It solves every puzzle through the hint button's code path.
+if (SELFTEST) {
+  var okN = 0, fails = [];
+  for (var q = 0; q < TOTAL; q++) {
+    store.games = {}; openPuzzle(dateAt(q));
+    for (var guard = 0; guard < 500 && !G.rec.done; guard++) { var hh = computeHint(); if (!hh || hh.error) break; applyHint(hh); }
+    if (G.rec.done && solved()) okN++; else fails.push(q + 1);
+  }
+  var okP = 0, reveals = 0, seed = 1, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (q = 0; q < TOTAL; q++) {          // start from a random set of correct marks, then follow the hints
+    store.games = {}; openPuzzle(dateAt(q));
+    for (var z = 0; z < G.n * G.n; z++) { if (G.clueAt[z] >= 0 || rnd() > 0.3) continue; G.cells[z] = G.sol[(z / G.n) | 0] === z % G.n ? 2 : 1; }
+    if (solved()) { okP++; continue; }
+    for (guard = 0; guard < 500 && !G.rec.done; guard++) { hh = computeHint(); if (!hh || hh.error) break; if (hh.step.name === 'Reveal') reveals++; applyHint(hh); }
+    if (G.rec.done && solved()) okP++;
+  }
+  store.games = {}; openPuzzle(dateAt(0));
+  tap(1, true); var a1 = snap(); tap(2, false); undo(); var u = snap() === a1; redo(); var rd = G.cells[2] === 1; tap(3, true); check(); var wr = !!G.wrong && /wrong/.test(els[1].className + els[3].className) && /bad/.test(els[1].className);
+  var res = 'SELFTEST hints solved ' + okN + '/' + TOTAL + (fails.length ? ' FAILED ' + fails.join(',') : '') + ' from-partial ' + okP + '/' + TOTAL + ' reveals ' + reveals + ' undo ' + u + ' redo ' + rd + ' check-ran ' + (G.rec.k === 1) + ' wrong-marked ' + wr;
+  document.title = res; say(res);
+}
+})();
+</script>
+</body>
+</html>
