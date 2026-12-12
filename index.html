@@ -312,10 +312,10 @@ kbd{font:600 .8125em/1 var(--sans);background:var(--btn);border:1px solid var(--
   <div class="dbody">
   <ol class="rules" role="list">
     <li>Place beacons so that every row and every column has exactly one.</li>
-    <li>A number tells you how many steps it is to the nearest beacon. Steps go up, down, left or right. Diagonal steps do not count.</li>
+    <li>A number tells you how many steps it is to the nearest beacon. Steps go up, down, left or right. A step never goes diagonally, so a beacon on a diagonal corner is 2 steps away.</li>
     <li>A cell with a number never holds a beacon.</li>
   </ol>
-  <p>So a 2 has at least one beacon exactly 2 steps away, and no beacon closer than that. Each puzzle has one answer, and you can reach it with logic alone.</p>
+  <p>So a 2 has at least one beacon exactly 2 steps away, and no beacon closer than that. That beacon is 2 cells along the row or column, or 1 cell away on a diagonal corner. Each puzzle has one answer, and you can reach it with logic alone.</p>
   <h3>Worked example</h3>
   <div id="exgrid" class="grid" style="--n:4" aria-hidden="true"></div>
   <p id="extext"></p>

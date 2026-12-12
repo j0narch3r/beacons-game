@@ -9,7 +9,7 @@ Beacon Steps is a daily logic puzzle that runs in a browser. You place beacons o
 ## Rules
 
 1. Place beacons so that every row and every column has exactly one.
-2. A number tells you how many steps it is to the nearest beacon. Steps go up, down, left or right. Diagonal steps do not count.
+2. A number tells you how many steps it is to the nearest beacon. Steps go up, down, left or right. A step never goes diagonally, so a beacon on a diagonal corner is 2 steps away.
 3. A cell with a number never holds a beacon.
 
 So a 2 has at least one beacon exactly 2 steps away and no beacon closer than that. Every puzzle has exactly one answer, and you can reach it with logic alone.
